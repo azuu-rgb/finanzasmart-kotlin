@@ -15,6 +15,11 @@ data class Configuracion(
     val geminiModelo: String,
     val limitarPeticiones: Boolean,
     val urlPublica: String?,
+    /** Cola de mensajes RabbitMQ (p. ej. CloudAMQP). Sin valor se usa una cola en memoria. */
+    val amqpUrl: String? = null,
+    /** Base NoSQL MongoDB (p. ej. Atlas) para la bitácora de actividad. Sin valor queda deshabilitada. */
+    val mongodbUri: String? = null,
+    val mongodbBaseDatos: String = "finanzasmart",
 ) {
     companion object {
         fun desdeEntorno(env: Map<String, String> = System.getenv()): Configuracion {
@@ -46,6 +51,9 @@ data class Configuracion(
                 geminiModelo = env["GEMINI_MODEL"]?.takeIf { it.isNotBlank() } ?: "gemini-3.5-flash-lite",
                 limitarPeticiones = env["DISABLE_THROTTLE"] != "1",
                 urlPublica = env["PUBLIC_URL"]?.takeIf { it.isNotBlank() }?.trimEnd('/'),
+                amqpUrl = env["AMQP_URL"]?.takeIf { it.isNotBlank() },
+                mongodbUri = env["MONGODB_URI"]?.takeIf { it.isNotBlank() },
+                mongodbBaseDatos = env["MONGODB_DB"]?.takeIf { it.isNotBlank() } ?: "finanzasmart",
             )
         }
     }

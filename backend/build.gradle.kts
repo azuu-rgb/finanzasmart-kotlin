@@ -54,6 +54,11 @@ dependencies {
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     implementation("com.googlecode.libphonenumber:libphonenumber:9.0.45")
 
+    // Cola de mensajes (RabbitMQ) y base NoSQL (MongoDB) para la bitácora de actividad
+    implementation("com.rabbitmq:amqp-client:5.25.0")
+    implementation("org.mongodb:mongodb-driver-kotlin-coroutine:5.5.1")
+    implementation("org.mongodb:bson-kotlinx:5.5.1")
+
     implementation("ch.qos.logback:logback-classic:1.6.8")
 
     testImplementation(kotlin("test"))

@@ -34,7 +34,12 @@ import io.ktor.server.response.respondRedirect
 import io.ktor.server.routing.get
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
+import io.ktor.server.application.ApplicationStopped
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import mx.finanzasmart.actividad.controllers.RegistroActividad
+import mx.finanzasmart.actividad.controllers.actividadController
+import mx.finanzasmart.actividad.services.ActividadService
 import mx.finanzasmart.analisis.controllers.analisisController
 import mx.finanzasmart.analisis.repositories.AnalisisRepository
 import mx.finanzasmart.analisis.services.AnalisisService
@@ -129,6 +134,12 @@ fun Application.modulo(configuracion: Configuracion, bd: BaseDatos) {
     val analisis = AnalisisService(AnalisisRepository(bd), espacios)
     val consejos = ConsejosService(bd, ConsejosRepository(bd), espacios, GeminiCliente(http, configuracion.geminiApiKey, configuracion.geminiModelo))
 
+    // Bitácora de actividad orientada a eventos: RabbitMQ (cola) -> consumidor -> MongoDB (NoSQL).
+    val actividad = ActividadService.crear(configuracion.amqpUrl, configuracion.mongodbUri, configuracion.mongodbBaseDatos)
+    launch { actividad.iniciar() }
+    monitor.subscribe(ApplicationStopped) { actividad.cerrar() }
+    install(RegistroActividad) { servicio = actividad }
+
     install(ContentNegotiation) { json(JSON) }
     install(XForwardedHeaders)
     install(CallLogging) { filter { it.request.path().startsWith("/api") } }
@@ -213,6 +224,7 @@ fun Application.modulo(configuracion: Configuracion, bd: BaseDatos) {
                 reportesController(reportes)
                 analisisController(analisis)
                 consejosController(consejos)
+                actividadController(actividad)
             }
             invitacionesController(familias)
         }
