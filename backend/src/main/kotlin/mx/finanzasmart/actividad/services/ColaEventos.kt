@@ -6,6 +6,8 @@ import com.rabbitmq.client.Connection
 import com.rabbitmq.client.ConnectionFactory
 import com.rabbitmq.client.DeliverCallback
 import com.rabbitmq.client.MessageProperties
+import java.net.URI
+import javax.net.ssl.SSLContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,7 +38,16 @@ class ColaRabbitMq(url: String, private val cola: String = COLA_ACTIVIDAD) : Col
     private val log = LoggerFactory.getLogger(ColaRabbitMq::class.java)
 
     private val conexion: Connection = ConnectionFactory().apply {
-        setUri(url)
+        if (url.startsWith("amqps://")) {
+            // setUri("amqps://...") confiaría en cualquier certificado. Se configura el TLS a mano:
+            // certificados del sistema y verificación del nombre del servidor.
+            setUri("amqp://" + url.removePrefix("amqps://"))
+            if (URI(url).port == -1) port = ConnectionFactory.DEFAULT_AMQP_OVER_SSL_PORT
+            useSslProtocol(SSLContext.getDefault())
+            enableHostnameVerification()
+        } else {
+            setUri(url)
+        }
         isAutomaticRecoveryEnabled = true
         connectionTimeout = 10_000
     }.newConnection("finanzasmart-api")
