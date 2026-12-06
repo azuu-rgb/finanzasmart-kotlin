@@ -47,6 +47,10 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     environment: produccion
+    # Este job no descarga el repositorio: la carpeta backend/ no existe aquí.
+    defaults:
+      run:
+        working-directory: .
     steps:
       - name: Llamar al Deploy Hook de Render
         env:
