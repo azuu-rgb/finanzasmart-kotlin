@@ -62,3 +62,6 @@ data class InvitacionCreada(val id: String, val correo: String, val rol: String,
 
 @Serializable
 data class ConsultaInvitacion(val familia: String, val rol: String, val correoEnmascarado: String, val estado: String, val expiraEn: String)
+
+/** Lo que muestra la pantalla de familia: detalle e integrantes más el resumen del mes. */
+data class PanelFamilia(val familia: Familia, val resumen: ResumenFamiliar)

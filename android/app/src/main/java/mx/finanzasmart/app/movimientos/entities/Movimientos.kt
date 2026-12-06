@@ -65,3 +65,6 @@ data class ActualizarMovimientoPeticion(
 
 @Serializable
 data class MovimientoEliminado(val id: String, val eliminado: Boolean)
+
+/** Lo que muestra la pantalla de movimientos: la página actual y los saldos de las cuentas. */
+data class ResumenMovimientos(val movimientos: List<Movimiento>, val cuentas: List<Cuenta>, val total: Int)

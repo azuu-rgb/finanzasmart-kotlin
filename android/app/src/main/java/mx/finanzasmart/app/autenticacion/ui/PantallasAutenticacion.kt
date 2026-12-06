@@ -26,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import mx.finanzasmart.app.autenticacion.viewmodels.AutenticacionViewModel
-import mx.finanzasmart.app.autenticacion.viewmodels.Plan
+import mx.finanzasmart.app.autenticacion.entities.Plan
 import mx.finanzasmart.app.compartido.ui.BotonPrincipal
 import mx.finanzasmart.app.compartido.ui.CampoTexto
 import mx.finanzasmart.app.compartido.ui.TextoError

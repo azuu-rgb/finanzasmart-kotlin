@@ -10,11 +10,10 @@ import mx.finanzasmart.app.compartido.red.mensajeUsuario
 import mx.finanzasmart.app.compartido.sesion.GestorSesion
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
-import mx.finanzasmart.app.perfil.entities.ActualizarPerfilPeticion
 import mx.finanzasmart.app.perfil.entities.Perfil
-import mx.finanzasmart.app.perfil.repositories.PerfilRepository
+import mx.finanzasmart.app.perfil.services.PerfilService
 
-class PerfilViewModel(private val repositorio: PerfilRepository, private val sesion: GestorSesion) : ViewModel() {
+class PerfilViewModel(private val servicio: PerfilService, private val sesion: GestorSesion) : ViewModel() {
     var estado by mutableStateOf<EstadoCarga<Perfil>>(EstadoCarga.Cargando)
         private set
     var enviando by mutableStateOf(false)
@@ -29,17 +28,17 @@ class PerfilViewModel(private val repositorio: PerfilRepository, private val ses
     }
 
     fun recargar() {
-        viewModelScope.launch { estado = cargar { repositorio.obtener() } }
+        viewModelScope.launch { estado = cargar { servicio.obtener() } }
     }
 
     fun guardar(nombres: String, apellidos: String, telefono: String): Unit = ejecutar {
-        estado = EstadoCarga.Listo(repositorio.actualizar(ActualizarPerfilPeticion(nombres.trim(), apellidos.trim(), telefono.trim())))
+        estado = EstadoCarga.Listo(servicio.actualizar(nombres, apellidos, telefono))
         sesion.recargar()
         "Perfil actualizado."
     }
 
     fun cambiarContrasena(actual: String, nueva: String): Unit = ejecutar {
-        repositorio.cambiarContrasena(actual, nueva)
+        servicio.cambiarContrasena(actual, nueva)
         "Contraseña actualizada. Las demás sesiones se cerraron."
     }
 

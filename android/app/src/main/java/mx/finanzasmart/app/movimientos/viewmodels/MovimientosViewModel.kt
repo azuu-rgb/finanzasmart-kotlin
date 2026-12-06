@@ -5,20 +5,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import mx.finanzasmart.app.compartido.red.mensajeUsuario
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
 import mx.finanzasmart.app.compartido.ui.hoy
-import mx.finanzasmart.app.compartido.ui.leerMonto
 import mx.finanzasmart.app.movimientos.entities.Categoria
-import mx.finanzasmart.app.movimientos.entities.CrearMovimientoPeticion
 import mx.finanzasmart.app.movimientos.entities.Cuenta
 import mx.finanzasmart.app.movimientos.entities.Movimiento
-import mx.finanzasmart.app.movimientos.repositories.MovimientosRepository
-
-data class DatosMovimientos(val movimientos: List<Movimiento>, val cuentas: List<Cuenta>, val total: Int)
+import mx.finanzasmart.app.movimientos.entities.ResumenMovimientos
+import mx.finanzasmart.app.movimientos.services.MovimientosService
 
 data class FormularioMovimiento(
     val tipo: String = "GASTO",
@@ -30,10 +26,10 @@ data class FormularioMovimiento(
 )
 
 class MovimientosViewModel(
-    private val repositorio: MovimientosRepository,
+    private val servicio: MovimientosService,
     private val espacioId: String,
 ) : ViewModel() {
-    var estado by mutableStateOf<EstadoCarga<DatosMovimientos>>(EstadoCarga.Cargando)
+    var estado by mutableStateOf<EstadoCarga<ResumenMovimientos>>(EstadoCarga.Cargando)
         private set
     /** null = todos; INGRESO o GASTO */
     var filtro by mutableStateOf<String?>(null)
@@ -56,12 +52,7 @@ class MovimientosViewModel(
     fun recargar() {
         viewModelScope.launch {
             if (estado !is EstadoCarga.Listo) estado = EstadoCarga.Cargando
-            estado = cargar {
-                val pagina = async { repositorio.listar(espacioId, filtro) }
-                val cuentas = async { repositorio.cuentas(espacioId) }
-                val p = pagina.await()
-                DatosMovimientos(p.items, cuentas.await(), p.total)
-            }
+            estado = cargar { servicio.resumen(espacioId, filtro) }
         }
     }
 
@@ -94,34 +85,18 @@ class MovimientosViewModel(
 
     private fun cargarCategorias(tipo: String) {
         viewModelScope.launch {
-            categorias = runCatching { repositorio.categorias(espacioId, tipo) }.getOrDefault(emptyList())
+            categorias = runCatching { servicio.categorias(espacioId, tipo) }.getOrDefault(emptyList())
         }
     }
 
     fun guardar() {
         val f = formulario ?: return
-        val monto = leerMonto(f.monto)
-        error = when {
-            monto == null -> "Escribe un monto mayor a cero."
-            f.categoria == null -> "Elige una categoría."
-            f.cuenta == null -> "Elige una cuenta."
-            else -> null
-        }
-        if (error != null) return
+        if (enviando) return
         enviando = true
+        error = null
         viewModelScope.launch {
             try {
-                repositorio.crear(
-                    CrearMovimientoPeticion(
-                        espacioId = espacioId,
-                        tipo = f.tipo,
-                        monto = monto!!,
-                        categoriaId = f.categoria!!.id,
-                        cuentaId = f.cuenta!!.id,
-                        fechaOperacion = f.fecha,
-                        descripcion = f.descripcion.trim().ifEmpty { null },
-                    ),
-                )
+                servicio.registrar(espacioId, f.tipo, f.monto, f.categoria, f.cuenta, f.fecha, f.descripcion)
                 formulario = null
                 aviso = "Movimiento registrado."
                 recargar()
@@ -136,7 +111,7 @@ class MovimientosViewModel(
     fun eliminar(movimiento: Movimiento) {
         viewModelScope.launch {
             try {
-                repositorio.eliminar(movimiento.id)
+                servicio.eliminar(movimiento)
                 aviso = "Movimiento eliminado."
                 recargar()
             } catch (e: Exception) {

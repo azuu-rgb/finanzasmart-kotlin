@@ -66,3 +66,23 @@ data class SesionRespuesta(
     val contexto: Contexto? = null,
     val avisoFamilia: String? = null,
 )
+
+/** Cómo usará la app la persona al registrarse. */
+enum class Plan(val clave: String, val texto: String) {
+    INDIVIDUAL("INDIVIDUAL", "Solo yo"),
+    CREAR_FAMILIA("FAMILIAR", "Crear una familia"),
+    UNIRSE_FAMILIA("FAMILIAR", "Unirme a una familia"),
+}
+
+/** Datos que captura la pantalla de registro. */
+data class FormularioRegistro(
+    val nombres: String = "",
+    val apellidos: String = "",
+    val correo: String = "",
+    val telefono: String = "",
+    val password: String = "",
+    val confirmacion: String = "",
+    val plan: Plan = Plan.INDIVIDUAL,
+    val nombreFamilia: String = "",
+    val codigoFamilia: String = "",
+)

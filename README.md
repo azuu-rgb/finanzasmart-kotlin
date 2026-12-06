@@ -31,15 +31,15 @@ mx.finanzasmart(.app)/
 └── compartido/      infraestructura común (red, base de datos, seguridad, UI)
 ```
 
-Dentro de cada funcionalidad:
+Dentro de cada funcionalidad. En la app el flujo es `ui → viewmodels → services → repositories → API`:
 
 | Capa | Backend | Android |
 |---|---|---|
 | `entities/` | Modelos y DTOs | Modelos serializables |
 | `repositories/` | Acceso a PostgreSQL (SQL) | Llamadas al API REST (Ktor Client) |
-| `services/` | Reglas de negocio | — |
+| `services/` | Reglas de negocio | Reglas de negocio y validaciones antes de llamar al API |
 | `controllers/` | Rutas HTTP documentadas en OpenAPI | — |
-| `viewmodels/` | — | Estado de pantalla (MVVM) |
+| `viewmodels/` | — | Estado de pantalla (MVVM); solo llaman a los services |
 | `ui/` | — | Pantallas Jetpack Compose |
 
 ## Tecnologías

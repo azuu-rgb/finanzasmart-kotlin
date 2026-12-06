@@ -57,3 +57,11 @@ data class ExportarPeticion(val espacioId: String, val desde: String? = null, va
 
 @Serializable
 data class ArchivoCsv(val nombreArchivo: String, val contenido: String)
+
+/** Lo que muestra la pantalla de análisis del mes. */
+data class PanelAnalisis(
+    val categorias: ReporteCategorias,
+    val proyeccion: Proyeccion,
+    val recomendaciones: List<Recomendacion>,
+    val mensajeRecomendaciones: String?,
+)
