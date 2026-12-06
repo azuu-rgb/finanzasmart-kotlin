@@ -1,0 +1,105 @@
+package mx.finanzasmart.app.autenticacion.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import mx.finanzasmart.app.autenticacion.viewmodels.AutenticacionViewModel
+import mx.finanzasmart.app.autenticacion.viewmodels.Plan
+import mx.finanzasmart.app.compartido.ui.BotonPrincipal
+import mx.finanzasmart.app.compartido.ui.CampoTexto
+import mx.finanzasmart.app.compartido.ui.TextoError
+
+@Composable
+private fun Marco(titulo: String, subtitulo: String, contenido: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Spacer(Modifier.height(32.dp))
+        Text("FinanzaSmart", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+        Text(titulo, style = MaterialTheme.typography.titleLarge)
+        Text(subtitulo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(8.dp))
+        contenido()
+    }
+}
+
+@Composable
+fun PantallaLogin(vm: AutenticacionViewModel, alIrARegistro: () -> Unit, alIrAVerificar: () -> Unit) {
+    var correo by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    Marco("Inicia sesión", "Controla tus gastos, presupuestos y metas, solo o en familia.") {
+        CampoTexto(correo, { correo = it }, "Correo", teclado = KeyboardType.Email)
+        CampoTexto(password, { password = it }, "Contraseña", contrasena = true)
+        TextoError(vm.error)
+        BotonPrincipal("Entrar", vm.enviando, { vm.iniciarSesion(correo, password) })
+        TextButton(onClick = { vm.limpiarMensajes(); alIrARegistro() }) { Text("¿No tienes cuenta? Regístrate") }
+        if (vm.error?.contains("verific", ignoreCase = true) == true) {
+            TextButton(onClick = { vm.verificarOtroCorreo(correo); vm.limpiarMensajes(); alIrAVerificar() }) {
+                Text("Verificar mi correo")
+            }
+        }
+    }
+}
+
+@Composable
+fun PantallaRegistro(vm: AutenticacionViewModel, alVolver: () -> Unit) {
+    val f = vm.registro
+    Marco("Crea tu cuenta", "Te enviaremos un código para verificar tu correo.") {
+        CampoTexto(f.nombres, { v -> vm.actualizarRegistro { copy(nombres = v) } }, "Nombre(s)")
+        CampoTexto(f.apellidos, { v -> vm.actualizarRegistro { copy(apellidos = v) } }, "Apellidos")
+        CampoTexto(f.correo, { v -> vm.actualizarRegistro { copy(correo = v) } }, "Correo", teclado = KeyboardType.Email)
+        CampoTexto(f.telefono, { v -> vm.actualizarRegistro { copy(telefono = v) } }, "Teléfono (10 dígitos)", teclado = KeyboardType.Phone)
+        CampoTexto(f.password, { v -> vm.actualizarRegistro { copy(password = v) } }, "Contraseña", contrasena = true)
+        CampoTexto(f.confirmacion, { v -> vm.actualizarRegistro { copy(confirmacion = v) } }, "Confirmar contraseña", contrasena = true)
+        Text("¿Cómo usarás FinanzaSmart?", style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Plan.entries.forEach { plan ->
+                FilterChip(selected = f.plan == plan, onClick = { vm.actualizarRegistro { copy(plan = plan) } }, label = { Text(plan.texto) })
+            }
+        }
+        when (f.plan) {
+            Plan.CREAR_FAMILIA -> CampoTexto(f.nombreFamilia, { v -> vm.actualizarRegistro { copy(nombreFamilia = v) } }, "Nombre de la familia")
+            Plan.UNIRSE_FAMILIA -> CampoTexto(f.codigoFamilia, { v -> vm.actualizarRegistro { copy(codigoFamilia = v.uppercase()) } }, "Código (FAM-XXXX-XXXX)")
+            Plan.INDIVIDUAL -> Unit
+        }
+        TextoError(vm.error)
+        BotonPrincipal("Registrarme", vm.enviando, vm::registrar)
+        TextButton(onClick = { vm.limpiarMensajes(); alVolver() }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Text("Ya tengo cuenta")
+        }
+    }
+}
+
+@Composable
+fun PantallaVerificar(vm: AutenticacionViewModel, alVolver: () -> Unit) {
+    var codigo by rememberSaveable { mutableStateOf("") }
+    Marco("Verifica tu correo", vm.aviso ?: "Escribe el código de 8 caracteres que enviamos a ${vm.correoPorVerificar.orEmpty()}.") {
+        CampoTexto(codigo, { codigo = it.uppercase().filter(Char::isLetterOrDigit).take(8) }, "Código")
+        TextoError(vm.error)
+        BotonPrincipal("Verificar", vm.enviando, { vm.verificar(codigo) })
+        TextButton(onClick = vm::reenviarCodigo, enabled = !vm.enviando) { Text("Reenviar código") }
+        TextButton(onClick = { vm.volverAlRegistro(); alVolver() }) { Text("Volver") }
+    }
+}
