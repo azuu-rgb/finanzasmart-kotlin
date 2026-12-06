@@ -15,7 +15,9 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
-        val apiUrl = providers.gradleProperty("FINANZASMART_API_URL").getOrElse("http://10.0.2.2:8080/api/")
+        // Acepta la URL con o sin "/api" y con o sin "/" final; siempre termina en ".../api/".
+        val apiUrl = providers.gradleProperty("FINANZASMART_API_URL").getOrElse("http://10.0.2.2:8080")
+            .trim().trimEnd('/').removeSuffix("/api") + "/api/"
         buildConfigField("String", "API_URL", "\"$apiUrl\"")
     }
 
