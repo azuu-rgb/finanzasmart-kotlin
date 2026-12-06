@@ -1,6 +1,31 @@
 package mx.finanzasmart.app.presupuestos.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import mx.finanzasmart.app.compartido.ui.BarraApilada
+import mx.finanzasmart.app.compartido.ui.BotonAgregar
+import mx.finanzasmart.app.compartido.ui.Leyenda
+import mx.finanzasmart.app.compartido.ui.SegmentoDona
+import mx.finanzasmart.app.compartido.ui.colorSerie
+import mx.finanzasmart.app.compartido.ui.ColorGrisClaro
+import mx.finanzasmart.app.compartido.ui.ColorLineaSuave
+import mx.finanzasmart.app.compartido.ui.ColorMenta
+import mx.finanzasmart.app.compartido.ui.ColorMuted
+import mx.finanzasmart.app.compartido.ui.ColorTexto2
+import mx.finanzasmart.app.compartido.ui.ColorTinta
+import mx.finanzasmart.app.compartido.ui.Etiqueta
+import mx.finanzasmart.app.compartido.ui.EstiloEtiqueta
+import mx.finanzasmart.app.compartido.ui.Panel
+import mx.finanzasmart.app.compartido.ui.PanelDestacado
+import mx.finanzasmart.app.compartido.ui.TonoEtiqueta
+import mx.finanzasmart.app.compartido.ui.colorConsumo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
@@ -14,10 +39,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,31 +68,69 @@ fun PantallaPresupuestos(vm: PresupuestosViewModel, puedeEditar: Boolean, moneda
         // La barra superior e inferior ya las pone la pantalla principal.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
-            if (puedeEditar) FloatingActionButton(onClick = vm::abrirNuevo) { Icon(Icons.Filled.Add, "Nuevo presupuesto") }
+            if (puedeEditar) BotonAgregar("Nuevo presupuesto", vm::abrirNuevo)
         },
     ) { relleno ->
         Column(Modifier.fillMaxSize().padding(relleno)) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+                    .clip(CircleShape)
+                    .background(Color.White)
+                    .border(1.dp, ColorLineaSuave, CircleShape),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
                 IconButton(onClick = { vm.moverPeriodo(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Mes anterior") }
                 Text("Periodo ${vm.periodo}", style = MaterialTheme.typography.titleMedium)
                 IconButton(onClick = { vm.moverPeriodo(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Mes siguiente") }
             }
             ContenidoCarga(vm.estado, vm::recargar) { lista ->
-                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (lista.isEmpty()) item { MensajeVacio("No hay presupuestos para este mes. Crea uno por categoría para recibir alertas.") }
-                    items(lista, key = { it.id }) { p ->
-                        Card(Modifier.fillMaxWidth().clickable(enabled = puedeEditar) { vm.abrirEdicion(p) }) {
-                            Column(Modifier.padding(16.dp)) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(p.categoriaNombre, fontWeight = FontWeight.SemiBold)
-                                    Text("${"%.0f".format(p.porcentajeConsumo)} %")
-                                }
-                                BarraAvance(p.porcentajeConsumo, p.umbralAlertaPct)
-                                Text(
-                                    "${dinero(p.gastado, moneda)} de ${dinero(p.limite, moneda)} · alerta al ${p.umbralAlertaPct} %",
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
+                LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 88.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (lista.isEmpty()) {
+                        item { MensajeVacio("No hay presupuestos para este mes. Crea uno por categoría para recibir alertas.") }
+                    } else {
+                        item {
+                            val gastado = lista.sumOf { it.gastado }
+                            val limite = lista.sumOf { it.limite }
+                            PanelDestacado(Modifier.fillMaxWidth()) {
+                                Text("GASTADO ESTE MES", style = EstiloEtiqueta, color = ColorMenta)
+                                Text(dinero(gastado, moneda), style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                                Text("de ${dinero(limite, moneda)} presupuestados", style = MaterialTheme.typography.bodySmall, color = ColorGrisClaro)
+                                BarraAvance(if (limite > 0) gastado / limite * 100 else 0.0)
                             }
+                        }
+                        item {
+                            // Reparto del gasto entre categorías (`.grafico-apilado` del sitio web).
+                            val segmentos = lista.mapIndexed { i, p -> SegmentoDona(p.categoriaNombre, p.gastado, colorSerie(i)) }
+                            if (segmentos.any { it.valor > 0 }) {
+                                Panel {
+                                    Text("¿En qué se va tu dinero?", style = MaterialTheme.typography.titleMedium)
+                                    BarraApilada(segmentos, Modifier.padding(vertical = 6.dp))
+                                    Leyenda(segmentos.filter { it.valor > 0 }.map { "${it.etiqueta} · ${dinero(it.valor, moneda)}" to it.color })
+                                }
+                            }
+                        }
+                    }
+                    items(lista, key = { it.id }) { p ->
+                        val color = colorConsumo(p.porcentajeConsumo, p.umbralAlertaPct)
+                        Panel(Modifier.clickable(enabled = puedeEditar) { vm.abrirEdicion(p) }) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(color))
+                                Text(p.categoriaNombre, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                when {
+                                    p.porcentajeConsumo >= 100 -> Etiqueta("Excedido", TonoEtiqueta.ERROR)
+                                    p.porcentajeConsumo >= p.umbralAlertaPct -> Etiqueta("Cerca del límite", TonoEtiqueta.AVISO)
+                                    else -> Etiqueta("En orden", TonoEtiqueta.EXITO)
+                                }
+                            }
+                            BarraAvance(p.porcentajeConsumo, p.umbralAlertaPct)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("${dinero(p.gastado, moneda)} de ${dinero(p.limite, moneda)}", style = MaterialTheme.typography.bodyMedium, color = ColorTexto2)
+                                Text("${"%.0f".format(p.porcentajeConsumo)} %", fontWeight = FontWeight.Bold)
+                            }
+                            Text("Alerta al ${p.umbralAlertaPct} %", style = MaterialTheme.typography.bodySmall, color = ColorMuted)
                         }
                     }
                 }
@@ -80,6 +140,7 @@ fun PantallaPresupuestos(vm: PresupuestosViewModel, puedeEditar: Boolean, moneda
     val f = vm.formulario ?: return
     AlertDialog(
         onDismissRequest = vm::cerrar,
+        containerColor = Color.White,
         title = { Text(if (f.editando != null) "Editar ${f.editando.categoriaNombre}" else "Nuevo presupuesto (${vm.periodo})") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -92,6 +153,6 @@ fun PantallaPresupuestos(vm: PresupuestosViewModel, puedeEditar: Boolean, moneda
             }
         },
         confirmButton = { BotonPrincipal("Guardar", vm.enviando, vm::guardar) },
-        dismissButton = { TextButton(onClick = vm::cerrar) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = vm::cerrar) { Text("Cancelar", color = ColorTinta) } },
     )
 }

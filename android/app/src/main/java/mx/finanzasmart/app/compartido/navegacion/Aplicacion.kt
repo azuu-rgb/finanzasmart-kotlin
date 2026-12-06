@@ -1,6 +1,28 @@
 package mx.finanzasmart.app.compartido.navegacion
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import mx.finanzasmart.app.compartido.ui.ColorMenta
+import mx.finanzasmart.app.compartido.ui.ColorOroSuave
+import mx.finanzasmart.app.compartido.ui.ColorTexto2
+import mx.finanzasmart.app.compartido.ui.ColorTinta
+import mx.finanzasmart.app.compartido.ui.ColorTintaMedia
+import mx.finanzasmart.app.compartido.ui.DegradadoTinta
+import mx.finanzasmart.app.compartido.ui.EstiloEtiqueta
+import mx.finanzasmart.app.compartido.ui.Logo
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -122,16 +144,31 @@ private fun AppPrincipal(c: Contenedor, sesion: EstadoSesion.Activa, invitacion:
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { SelectorEspacio(sesion) { id -> alcance.launch { c.gestorSesion.cambiarEspacio(id) } } },
-                actions = {
-                    IconButton(onClick = { nav.navigate("notificaciones") }) { Icon(Icons.Filled.Notifications, "Notificaciones") }
-                    IconButton(onClick = { nav.navigate("perfil") }) { Icon(Icons.Filled.Person, "Perfil") }
-                },
-            )
+            // Encabezado oscuro con degradado y esquinas inferiores redondeadas, como en el sitio web.
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
+                    .background(DegradadoTinta),
+            ) {
+                TopAppBar(
+                    title = { SelectorEspacio(sesion) { id -> alcance.launch { c.gestorSesion.cambiarEspacio(id) } } },
+                    navigationIcon = { Logo(Modifier.padding(start = 12.dp, end = 4.dp), tamano = 30.dp, soloMarca = true) },
+                    actions = {
+                        BotonCircular(Icons.Filled.Notifications, "Notificaciones") { nav.navigate("notificaciones") }
+                        BotonCircular(Icons.Filled.Person, "Perfil") { nav.navigate("perfil") }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White,
+                        actionIconContentColor = Color.White,
+                    ),
+                )
+            }
         },
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
                 Seccion.entries.forEach { s ->
                     NavigationBarItem(
                         selected = rutaActual == s.ruta,
@@ -143,7 +180,14 @@ private fun AppPrincipal(c: Contenedor, sesion: EstadoSesion.Activa, invitacion:
                             }
                         },
                         icon = { Icon(s.icono, null) },
-                        label = { Text(s.titulo) },
+                        label = { Text(s.titulo, maxLines = 1) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = ColorTinta,
+                            selectedTextColor = ColorTinta,
+                            indicatorColor = ColorOroSuave,
+                            unselectedIconColor = ColorTexto2,
+                            unselectedTextColor = ColorTexto2,
+                        ),
                     )
                 }
             }
@@ -194,8 +238,15 @@ private fun AppPrincipal(c: Contenedor, sesion: EstadoSesion.Activa, invitacion:
 private fun SelectorEspacio(sesion: EstadoSesion.Activa, alElegir: (String) -> Unit) {
     var abierto by remember { mutableStateOf(false) }
     TextButton(onClick = { abierto = true }) {
-        Text(sesion.espacio.nombre)
-        Icon(Icons.Filled.ArrowDropDown, "Cambiar espacio")
+        Column {
+            Text(
+                if (sesion.espacio.esFamiliar) "ESPACIO FAMILIAR" else "ESPACIO PERSONAL",
+                style = EstiloEtiqueta,
+                color = ColorMenta,
+            )
+            Text(sesion.espacio.nombre, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(Icons.Filled.ArrowDropDown, "Cambiar espacio", tint = Color.White)
     }
     DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
         sesion.contexto.espacios.forEach { e ->
@@ -205,4 +256,13 @@ private fun SelectorEspacio(sesion: EstadoSesion.Activa, alElegir: (String) -> U
             )
         }
     }
+}
+
+/** Botón redondo semitransparente del encabezado (`.campana` del sitio web). */
+@Composable
+private fun BotonCircular(icono: ImageVector, descripcion: String, alPulsar: () -> Unit) {
+    IconButton(
+        onClick = alPulsar,
+        modifier = Modifier.padding(horizontal = 2.dp).size(44.dp).clip(CircleShape).background(ColorTintaMedia),
+    ) { Icon(icono, descripcion, tint = Color.White) }
 }
