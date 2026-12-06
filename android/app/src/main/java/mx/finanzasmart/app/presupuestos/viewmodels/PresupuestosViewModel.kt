@@ -9,26 +9,14 @@ import kotlinx.coroutines.launch
 import mx.finanzasmart.app.compartido.red.mensajeUsuario
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
-import mx.finanzasmart.app.compartido.ui.leerMonto
 import mx.finanzasmart.app.compartido.ui.periodoActual
 import mx.finanzasmart.app.movimientos.entities.Categoria
-import mx.finanzasmart.app.movimientos.repositories.MovimientosRepository
-import mx.finanzasmart.app.presupuestos.entities.ActualizarPresupuestoPeticion
-import mx.finanzasmart.app.presupuestos.entities.CrearPresupuestoPeticion
+import mx.finanzasmart.app.presupuestos.entities.FormularioPresupuesto
 import mx.finanzasmart.app.presupuestos.entities.Presupuesto
-import mx.finanzasmart.app.presupuestos.repositories.PresupuestosRepository
-import java.time.YearMonth
-
-data class FormularioPresupuesto(
-    val editando: Presupuesto? = null,
-    val categoria: Categoria? = null,
-    val limite: String = "",
-    val umbral: String = "80",
-)
+import mx.finanzasmart.app.presupuestos.services.PresupuestosService
 
 class PresupuestosViewModel(
-    private val repositorio: PresupuestosRepository,
-    private val catalogos: MovimientosRepository,
+    private val servicio: PresupuestosService,
     private val espacioId: String,
 ) : ViewModel() {
     var periodo by mutableStateOf(periodoActual())
@@ -49,11 +37,11 @@ class PresupuestosViewModel(
     }
 
     fun recargar() {
-        viewModelScope.launch { estado = cargar { repositorio.listar(espacioId, periodo) } }
+        viewModelScope.launch { estado = cargar { servicio.delPeriodo(espacioId, periodo) } }
     }
 
     fun moverPeriodo(meses: Long) {
-        periodo = YearMonth.parse(periodo).plusMonths(meses).toString()
+        periodo = servicio.desplazarPeriodo(periodo, meses)
         estado = EstadoCarga.Cargando
         recargar()
     }
@@ -62,13 +50,13 @@ class PresupuestosViewModel(
         error = null
         formulario = FormularioPresupuesto()
         viewModelScope.launch {
-            categorias = runCatching { catalogos.categorias(espacioId, "GASTO") }.getOrDefault(emptyList())
+            categorias = runCatching { servicio.categoriasDeGasto(espacioId) }.getOrDefault(emptyList())
         }
     }
 
     fun abrirEdicion(p: Presupuesto) {
         error = null
-        formulario = FormularioPresupuesto(editando = p, limite = p.limite.toString(), umbral = p.umbralAlertaPct.toString())
+        formulario = servicio.formularioEdicion(p)
     }
 
     fun cerrar() {
@@ -81,23 +69,12 @@ class PresupuestosViewModel(
 
     fun guardar() {
         val f = formulario ?: return
-        val limite = leerMonto(f.limite)
-        val umbral = f.umbral.toIntOrNull()
-        error = when {
-            limite == null -> "Escribe un límite mayor a cero."
-            umbral == null || umbral !in 1..100 -> "El umbral de alerta va de 1 a 100 %."
-            f.editando == null && f.categoria == null -> "Elige una categoría."
-            else -> null
-        }
-        if (error != null) return
+        if (enviando) return
         enviando = true
+        error = null
         viewModelScope.launch {
             try {
-                if (f.editando != null) {
-                    repositorio.actualizar(f.editando.id, ActualizarPresupuestoPeticion(limite = limite, umbralAlertaPct = umbral))
-                } else {
-                    repositorio.crear(CrearPresupuestoPeticion(espacioId, f.categoria!!.id, periodo, limite!!, umbral))
-                }
+                servicio.guardar(espacioId, periodo, f)
                 formulario = null
                 recargar()
             } catch (e: Exception) {

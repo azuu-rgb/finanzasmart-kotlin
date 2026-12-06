@@ -10,9 +10,9 @@ import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
 import mx.finanzasmart.app.notificaciones.entities.Notificacion
 import mx.finanzasmart.app.notificaciones.entities.Notificaciones
-import mx.finanzasmart.app.notificaciones.repositories.NotificacionesRepository
+import mx.finanzasmart.app.notificaciones.services.NotificacionesService
 
-class NotificacionesViewModel(private val repositorio: NotificacionesRepository) : ViewModel() {
+class NotificacionesViewModel(private val servicio: NotificacionesService) : ViewModel() {
     var estado by mutableStateOf<EstadoCarga<Notificaciones>>(EstadoCarga.Cargando)
         private set
 
@@ -21,21 +21,13 @@ class NotificacionesViewModel(private val repositorio: NotificacionesRepository)
     }
 
     fun recargar() {
-        viewModelScope.launch { estado = cargar { repositorio.listar() } }
+        viewModelScope.launch { estado = cargar { servicio.bandeja() } }
     }
 
     fun marcarLeida(n: Notificacion) {
-        if (n.leida) return
+        val actual = (estado as? EstadoCarga.Listo)?.datos ?: return
         viewModelScope.launch {
-            runCatching { repositorio.marcarLeida(n.id) }.onSuccess {
-                val actual = (estado as? EstadoCarga.Listo)?.datos ?: return@onSuccess
-                estado = EstadoCarga.Listo(
-                    actual.copy(
-                        items = actual.items.map { if (it.id == n.id) it.copy(leida = true) else it },
-                        noLeidas = (actual.noLeidas - 1).coerceAtLeast(0),
-                    ),
-                )
-            }
+            runCatching { servicio.marcarLeida(actual, n) }.onSuccess { estado = EstadoCarga.Listo(it) }
         }
     }
 }

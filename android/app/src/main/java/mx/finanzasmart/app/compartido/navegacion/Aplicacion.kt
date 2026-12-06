@@ -156,7 +156,7 @@ private fun AppPrincipal(c: Contenedor, sesion: EstadoSesion.Activa, invitacion:
                 PantallaMovimientos(vm, puedeEditar)
             }
             composable(Seccion.PRESUPUESTOS.ruta) {
-                val vm = viewModel(key = "pre-${espacio.id}") { PresupuestosViewModel(c.presupuestos, c.movimientos, espacio.id) }
+                val vm = viewModel(key = "pre-${espacio.id}") { PresupuestosViewModel(c.presupuestos, espacio.id) }
                 PantallaPresupuestos(vm, puedeEditar && espacio.rol != "EDITOR", espacio.moneda)
             }
             composable(Seccion.METAS.ruta) {

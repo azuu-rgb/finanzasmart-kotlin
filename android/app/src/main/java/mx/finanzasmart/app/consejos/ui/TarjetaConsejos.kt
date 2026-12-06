@@ -48,8 +48,7 @@ fun TarjetaConsejos(vm: ConsejosViewModel, moneda: String) {
                             }
                         }
                     }
-                    val fuente = if (r.origen == "IA") "Generado con Google Gemini${r.modelo?.let { " ($it)" } ?: ""}" else "Generado con reglas a partir de tus datos"
-                    Text(fuente + (r.aviso?.let { ". $it" } ?: ""), style = MaterialTheme.typography.labelSmall)
+                    Text(vm.fuente(r), style = MaterialTheme.typography.labelSmall)
                 }
             }
         }

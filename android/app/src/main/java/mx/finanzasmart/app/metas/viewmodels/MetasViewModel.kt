@@ -9,11 +9,8 @@ import kotlinx.coroutines.launch
 import mx.finanzasmart.app.compartido.red.mensajeUsuario
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
-import mx.finanzasmart.app.compartido.ui.leerMonto
-import mx.finanzasmart.app.metas.entities.AportePeticion
-import mx.finanzasmart.app.metas.entities.CrearMetaPeticion
 import mx.finanzasmart.app.metas.entities.Meta
-import mx.finanzasmart.app.metas.repositories.MetasRepository
+import mx.finanzasmart.app.metas.services.MetasService
 import java.time.LocalDate
 
 sealed interface DialogoMeta {
@@ -22,7 +19,7 @@ sealed interface DialogoMeta {
 }
 
 class MetasViewModel(
-    private val repositorio: MetasRepository,
+    private val servicio: MetasService,
     private val espacioId: String,
 ) : ViewModel() {
     var estado by mutableStateOf<EstadoCarga<List<Meta>>>(EstadoCarga.Cargando)
@@ -40,7 +37,7 @@ class MetasViewModel(
     }
 
     fun recargar() {
-        viewModelScope.launch { estado = cargar { repositorio.listar(espacioId) } }
+        viewModelScope.launch { estado = cargar { servicio.listar(espacioId) } }
     }
 
     fun abrir(d: DialogoMeta?) {
@@ -50,27 +47,8 @@ class MetasViewModel(
 
     fun guardar() {
         when (val d = dialogo) {
-            is DialogoMeta.Nueva -> {
-                val monto = leerMonto(d.monto)
-                error = when {
-                    d.nombre.isBlank() -> "Ponle un nombre a la meta."
-                    monto == null -> "Escribe el monto objetivo."
-                    runCatching { LocalDate.parse(d.fecha) }.getOrNull()?.isAfter(LocalDate.now()) != true -> "La fecha límite debe ser futura (AAAA-MM-DD)."
-                    else -> null
-                }
-                if (error == null) enviar {
-                    repositorio.crear(CrearMetaPeticion(espacioId, d.nombre.trim(), null, monto!!, d.fecha))
-                    "Meta creada."
-                }
-            }
-            is DialogoMeta.Aportar -> {
-                val monto = leerMonto(d.monto)
-                error = if (monto == null) "Escribe un monto mayor a cero." else null
-                if (error == null) enviar {
-                    val r = repositorio.aportar(d.meta.id, AportePeticion(monto!!, nota = d.nota.trim().ifEmpty { null }))
-                    if (r.lograda) "¡Felicidades! Lograste la meta «${r.meta.nombre}»." else "Aporte registrado: llevas ${"%.0f".format(r.meta.porcentaje)} %."
-                }
-            }
+            is DialogoMeta.Nueva -> enviar { servicio.crear(espacioId, d.nombre, d.monto, d.fecha) }
+            is DialogoMeta.Aportar -> enviar { servicio.aportar(d.meta, d.monto, d.nota) }
             null -> Unit
         }
     }
@@ -80,7 +58,9 @@ class MetasViewModel(
     }
 
     private fun enviar(accion: suspend () -> String) {
+        if (enviando) return
         enviando = true
+        error = null
         viewModelScope.launch {
             try {
                 aviso = accion()

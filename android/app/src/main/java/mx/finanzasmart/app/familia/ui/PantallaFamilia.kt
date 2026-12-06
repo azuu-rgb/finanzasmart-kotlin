@@ -34,7 +34,8 @@ import mx.finanzasmart.app.compartido.ui.ContenidoCarga
 import mx.finanzasmart.app.compartido.ui.TextoError
 import mx.finanzasmart.app.compartido.ui.dinero
 import mx.finanzasmart.app.compartido.ui.fechaCorta
-import mx.finanzasmart.app.familia.viewmodels.DatosFamilia
+import mx.finanzasmart.app.familia.entities.PanelFamilia
+import mx.finanzasmart.app.familia.services.FamiliaService.Companion.nombreRol
 import mx.finanzasmart.app.familia.viewmodels.FamiliaViewModel
 
 @Composable
@@ -74,7 +75,7 @@ private fun SinFamilia(vm: FamiliaViewModel) {
 }
 
 @Composable
-private fun ConFamilia(vm: FamiliaViewModel, datos: DatosFamilia, codigo: String?) {
+private fun ConFamilia(vm: FamiliaViewModel, datos: PanelFamilia, codigo: String?) {
     val (familia, resumen) = datos
     val moneda = resumen.monedaCodigo
     Text(familia.nombre, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -126,11 +127,4 @@ private fun ConFamilia(vm: FamiliaViewModel, datos: DatosFamilia, codigo: String
             }
         }
     }
-}
-
-private fun nombreRol(rol: String) = when (rol) {
-    "ADMIN" -> "Administrador"
-    "EDITOR" -> "Editor"
-    "LECTOR" -> "Lector"
-    else -> rol
 }

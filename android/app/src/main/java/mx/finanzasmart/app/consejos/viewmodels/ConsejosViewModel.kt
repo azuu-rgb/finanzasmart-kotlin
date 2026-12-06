@@ -9,11 +9,13 @@ import kotlinx.coroutines.launch
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
 import mx.finanzasmart.app.consejos.entities.RespuestaConsejos
-import mx.finanzasmart.app.consejos.repositories.ConsejosRepository
+import mx.finanzasmart.app.consejos.services.ConsejosService
 
-class ConsejosViewModel(private val repositorio: ConsejosRepository, private val espacioId: String) : ViewModel() {
+class ConsejosViewModel(private val servicio: ConsejosService, private val espacioId: String) : ViewModel() {
     var estado by mutableStateOf<EstadoCarga<RespuestaConsejos>>(EstadoCarga.Cargando)
         private set
+
+    fun fuente(r: RespuestaConsejos): String = servicio.fuente(r)
 
     init {
         recargar()
@@ -21,6 +23,6 @@ class ConsejosViewModel(private val repositorio: ConsejosRepository, private val
 
     fun recargar() {
         estado = EstadoCarga.Cargando
-        viewModelScope.launch { estado = cargar { repositorio.obtener(espacioId) } }
+        viewModelScope.launch { estado = cargar { servicio.delEspacio(espacioId) } }
     }
 }
