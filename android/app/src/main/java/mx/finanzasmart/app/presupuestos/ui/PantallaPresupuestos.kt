@@ -2,6 +2,7 @@ package mx.finanzasmart.app.presupuestos.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -42,6 +43,8 @@ import mx.finanzasmart.app.presupuestos.viewmodels.PresupuestosViewModel
 @Composable
 fun PantallaPresupuestos(vm: PresupuestosViewModel, puedeEditar: Boolean, moneda: String) {
     Scaffold(
+        // La barra superior e inferior ya las pone la pantalla principal.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             if (puedeEditar) FloatingActionButton(onClick = vm::abrirNuevo) { Icon(Icons.Filled.Add, "Nuevo presupuesto") }
         },

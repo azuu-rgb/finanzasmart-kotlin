@@ -86,7 +86,11 @@ fun CampoTexto(
         modifier = modifier.fillMaxWidth(),
         singleLine = unaLinea,
         isError = error != null,
-        supportingText = error?.let { { Text(it) } },
+        supportingText = if (error != null) {
+            { Text(error) }
+        } else {
+            null
+        },
         keyboardOptions = KeyboardOptions(keyboardType = if (contrasena) KeyboardType.Password else teclado),
         visualTransformation = if (contrasena) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
     )
