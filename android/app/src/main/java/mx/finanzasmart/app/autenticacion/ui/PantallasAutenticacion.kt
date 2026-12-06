@@ -1,5 +1,7 @@
 package mx.finanzasmart.app.autenticacion.ui
 
+import mx.finanzasmart.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -57,7 +59,7 @@ private fun Marco(titulo: String, subtitulo: String, contenido: @Composable Colu
             Spacer(Modifier.height(24.dp))
             Logo(sobreOscuro = true, tamano = 44.dp)
             Text(
-                "Tus finanzas personales y familiares, en orden.",
+                stringResource(R.string.lema),
                 color = ColorMenta,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
@@ -93,14 +95,14 @@ private fun Enlace(texto: String, modifier: Modifier = Modifier, habilitado: Boo
 fun PantallaLogin(vm: AutenticacionViewModel, alIrARegistro: () -> Unit, alIrAVerificar: () -> Unit) {
     var correo by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
-    Marco("Inicia sesión", "Controla tus gastos, presupuestos y metas, solo o en familia.") {
-        CampoTexto(correo, { correo = it }, "Correo", teclado = KeyboardType.Email)
-        CampoTexto(password, { password = it }, "Contraseña", contrasena = true)
+    Marco(stringResource(R.string.login_titulo), stringResource(R.string.login_subtitulo)) {
+        CampoTexto(correo, { correo = it }, stringResource(R.string.campo_correo), teclado = KeyboardType.Email)
+        CampoTexto(password, { password = it }, stringResource(R.string.campo_contrasena), contrasena = true)
         TextoError(vm.error)
-        BotonPrincipal("Entrar", vm.enviando, { vm.iniciarSesion(correo, password) })
-        Enlace("¿No tienes cuenta? Regístrate", Modifier.align(Alignment.CenterHorizontally)) { vm.limpiarMensajes(); alIrARegistro() }
+        BotonPrincipal(stringResource(R.string.entrar), vm.enviando, { vm.iniciarSesion(correo, password) })
+        Enlace(stringResource(R.string.ir_a_registro), Modifier.align(Alignment.CenterHorizontally)) { vm.limpiarMensajes(); alIrARegistro() }
         if (vm.error?.contains("verific", ignoreCase = true) == true) {
-            Enlace("Verificar mi correo", Modifier.align(Alignment.CenterHorizontally)) {
+            Enlace(stringResource(R.string.verificar_mi_correo), Modifier.align(Alignment.CenterHorizontally)) {
                 vm.verificarOtroCorreo(correo); vm.limpiarMensajes(); alIrAVerificar()
             }
         }
@@ -110,38 +112,44 @@ fun PantallaLogin(vm: AutenticacionViewModel, alIrARegistro: () -> Unit, alIrAVe
 @Composable
 fun PantallaRegistro(vm: AutenticacionViewModel, alVolver: () -> Unit) {
     val f = vm.registro
-    Marco("Crea tu cuenta", "Te enviaremos un código para verificar tu correo.") {
-        CampoTexto(f.nombres, { v -> vm.actualizarRegistro { copy(nombres = v) } }, "Nombre(s)")
-        CampoTexto(f.apellidos, { v -> vm.actualizarRegistro { copy(apellidos = v) } }, "Apellidos")
-        CampoTexto(f.correo, { v -> vm.actualizarRegistro { copy(correo = v) } }, "Correo", teclado = KeyboardType.Email)
-        CampoTexto(f.telefono, { v -> vm.actualizarRegistro { copy(telefono = v) } }, "Teléfono (10 dígitos)", teclado = KeyboardType.Phone)
-        CampoTexto(f.password, { v -> vm.actualizarRegistro { copy(password = v) } }, "Contraseña", contrasena = true)
-        CampoTexto(f.confirmacion, { v -> vm.actualizarRegistro { copy(confirmacion = v) } }, "Confirmar contraseña", contrasena = true)
-        Text("¿Cómo usarás FinanzaSmart?", style = MaterialTheme.typography.titleSmall)
+    Marco(stringResource(R.string.registro_titulo), stringResource(R.string.registro_subtitulo)) {
+        CampoTexto(f.nombres, { v -> vm.actualizarRegistro { copy(nombres = v) } }, stringResource(R.string.campo_nombres))
+        CampoTexto(f.apellidos, { v -> vm.actualizarRegistro { copy(apellidos = v) } }, stringResource(R.string.campo_apellidos))
+        CampoTexto(f.correo, { v -> vm.actualizarRegistro { copy(correo = v) } }, stringResource(R.string.campo_correo), teclado = KeyboardType.Email)
+        CampoTexto(f.telefono, { v -> vm.actualizarRegistro { copy(telefono = v) } }, stringResource(R.string.campo_telefono_10), teclado = KeyboardType.Phone)
+        CampoTexto(f.password, { v -> vm.actualizarRegistro { copy(password = v) } }, stringResource(R.string.campo_contrasena), contrasena = true)
+        CampoTexto(f.confirmacion, { v -> vm.actualizarRegistro { copy(confirmacion = v) } }, stringResource(R.string.campo_confirmar_contrasena), contrasena = true)
+        Text(stringResource(R.string.registro_plan_pregunta), style = MaterialTheme.typography.titleSmall)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Plan.entries.forEach { plan ->
-                FilterChip(selected = f.plan == plan, onClick = { vm.actualizarRegistro { copy(plan = plan) } }, label = { Text(plan.texto) })
+                FilterChip(selected = f.plan == plan, onClick = { vm.actualizarRegistro { copy(plan = plan) } }, label = { Text(stringResource(textoPlan(plan))) })
             }
         }
         when (f.plan) {
-            Plan.CREAR_FAMILIA -> CampoTexto(f.nombreFamilia, { v -> vm.actualizarRegistro { copy(nombreFamilia = v) } }, "Nombre de la familia")
-            Plan.UNIRSE_FAMILIA -> CampoTexto(f.codigoFamilia, { v -> vm.actualizarRegistro { copy(codigoFamilia = v.uppercase()) } }, "Código (FAM-XXXX-XXXX)")
+            Plan.CREAR_FAMILIA -> CampoTexto(f.nombreFamilia, { v -> vm.actualizarRegistro { copy(nombreFamilia = v) } }, stringResource(R.string.campo_nombre_familia))
+            Plan.UNIRSE_FAMILIA -> CampoTexto(f.codigoFamilia, { v -> vm.actualizarRegistro { copy(codigoFamilia = v.uppercase()) } }, stringResource(R.string.campo_codigo_familia))
             Plan.INDIVIDUAL -> Unit
         }
         TextoError(vm.error)
-        BotonPrincipal("Registrarme", vm.enviando, vm::registrar)
-        Enlace("Ya tengo cuenta", Modifier.align(Alignment.CenterHorizontally)) { vm.limpiarMensajes(); alVolver() }
+        BotonPrincipal(stringResource(R.string.registrarme), vm.enviando, vm::registrar)
+        Enlace(stringResource(R.string.ya_tengo_cuenta), Modifier.align(Alignment.CenterHorizontally)) { vm.limpiarMensajes(); alVolver() }
     }
 }
 
 @Composable
 fun PantallaVerificar(vm: AutenticacionViewModel, alVolver: () -> Unit) {
     var codigo by rememberSaveable { mutableStateOf("") }
-    Marco("Verifica tu correo", vm.aviso ?: "Escribe el código de 8 caracteres que enviamos a ${vm.correoPorVerificar.orEmpty()}.") {
-        CampoTexto(codigo, { codigo = it.uppercase().filter(Char::isLetterOrDigit).take(8) }, "Código")
+    Marco(stringResource(R.string.verificar_titulo), vm.aviso ?: stringResource(R.string.verificar_subtitulo, vm.correoPorVerificar.orEmpty())) {
+        CampoTexto(codigo, { codigo = it.uppercase().filter(Char::isLetterOrDigit).take(8) }, stringResource(R.string.campo_codigo))
         TextoError(vm.error)
-        BotonPrincipal("Verificar", vm.enviando, { vm.verificar(codigo) })
-        Enlace("Reenviar código", Modifier.align(Alignment.CenterHorizontally), habilitado = !vm.enviando) { vm.reenviarCodigo() }
-        Enlace("Volver", Modifier.align(Alignment.CenterHorizontally)) { vm.volverAlRegistro(); alVolver() }
+        BotonPrincipal(stringResource(R.string.verificar), vm.enviando, { vm.verificar(codigo) })
+        Enlace(stringResource(R.string.reenviar_codigo), Modifier.align(Alignment.CenterHorizontally), habilitado = !vm.enviando) { vm.reenviarCodigo() }
+        Enlace(stringResource(R.string.volver), Modifier.align(Alignment.CenterHorizontally)) { vm.volverAlRegistro(); alVolver() }
     }
+}
+
+private fun textoPlan(plan: Plan): Int = when (plan) {
+    Plan.INDIVIDUAL -> R.string.plan_individual
+    Plan.CREAR_FAMILIA -> R.string.plan_crear_familia
+    Plan.UNIRSE_FAMILIA -> R.string.plan_unirse_familia
 }

@@ -1,5 +1,8 @@
 package mx.finanzasmart.app.familia.ui
 
+import mx.finanzasmart.app.compartido.ui.textoRol
+import mx.finanzasmart.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
@@ -52,7 +55,6 @@ import mx.finanzasmart.app.compartido.ui.TextoError
 import mx.finanzasmart.app.compartido.ui.dinero
 import mx.finanzasmart.app.compartido.ui.fechaCorta
 import mx.finanzasmart.app.familia.entities.PanelFamilia
-import mx.finanzasmart.app.familia.services.FamiliaService.Companion.nombreRol
 import mx.finanzasmart.app.familia.viewmodels.FamiliaViewModel
 
 @Composable
@@ -74,22 +76,22 @@ private fun SinFamilia(vm: FamiliaViewModel) {
     var codigo by rememberSaveable { mutableStateOf("") }
     PanelDestacado(Modifier.fillMaxWidth()) {
         Icon(Icons.Filled.Groups, null, tint = ColorOroClaro, modifier = Modifier.size(32.dp))
-        Text("Finanzas en familia", style = MaterialTheme.typography.titleLarge, color = Color.White)
+        Text(stringResource(R.string.familia_titulo), style = MaterialTheme.typography.titleLarge, color = Color.White)
         Text(
-            "Comparte gastos, presupuestos y metas con tu familia. Crea una o únete con el código que te compartieron.",
+            stringResource(R.string.familia_descripcion),
             color = ColorGrisClaro,
             style = MaterialTheme.typography.bodyMedium,
         )
     }
     Panel {
-        Text("Crear familia", style = MaterialTheme.typography.titleMedium)
-        CampoTexto(nombre, { nombre = it }, "Nombre de la familia")
-        BotonPrincipal("Crear", vm.enviando, { vm.crear(nombre) })
+        Text(stringResource(R.string.familia_crear_titulo), style = MaterialTheme.typography.titleMedium)
+        CampoTexto(nombre, { nombre = it }, stringResource(R.string.campo_nombre_familia))
+        BotonPrincipal(stringResource(R.string.crear), vm.enviando, { vm.crear(nombre) })
     }
     Panel {
-        Text("Unirme con código", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.familia_unirme_codigo), style = MaterialTheme.typography.titleMedium)
         CampoTexto(codigo, { codigo = it.uppercase() }, "FAM-XXXX-XXXX")
-        BotonPrincipal("Unirme", vm.enviando, { vm.unirse(codigo) })
+        BotonPrincipal(stringResource(R.string.unirme), vm.enviando, { vm.unirse(codigo) })
     }
     TextoError(vm.error)
 }
@@ -101,11 +103,11 @@ private fun ConFamilia(vm: FamiliaViewModel, datos: PanelFamilia, codigo: String
 
     PanelDestacado(Modifier.fillMaxWidth()) {
         Text(familia.nombre.uppercase(), style = EstiloEtiqueta, color = ColorMenta)
-        Text("Saldo de ${resumen.mes}", style = MaterialTheme.typography.bodySmall, color = ColorGrisClaro)
+        Text(stringResource(R.string.familia_saldo_de, resumen.mes), style = MaterialTheme.typography.bodySmall, color = ColorGrisClaro)
         Text(dinero(resumen.saldo, moneda), style = MaterialTheme.typography.headlineMedium, color = Color.White)
         if (familia.soyAdmin && codigo != null) {
             Text(
-                "Código para unirse: $codigo",
+                stringResource(R.string.familia_codigo_unirse, codigo),
                 color = ColorOroClaro,
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.bodyMedium,
@@ -115,14 +117,14 @@ private fun ConFamilia(vm: FamiliaViewModel, datos: PanelFamilia, codigo: String
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Dato("Ingresos", dinero(resumen.ingresos, moneda), Modifier.weight(1f), color = ColorIngreso)
-        Dato("Gastos", dinero(resumen.gastos, moneda), Modifier.weight(1f), color = ColorGasto)
-        Dato("Metas", dinero(resumen.aportes, moneda), Modifier.weight(1f))
+        Dato(stringResource(R.string.ingresos), dinero(resumen.ingresos, moneda), Modifier.weight(1f), color = ColorIngreso)
+        Dato(stringResource(R.string.gastos), dinero(resumen.gastos, moneda), Modifier.weight(1f), color = ColorGasto)
+        Dato(stringResource(R.string.seccion_metas), dinero(resumen.aportes, moneda), Modifier.weight(1f))
     }
 
     if (resumen.presupuestos.isNotEmpty()) {
         Panel {
-            Text("Presupuestos familiares", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.familia_presupuestos), style = MaterialTheme.typography.titleMedium)
             resumen.presupuestos.forEach { p ->
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(p.categoriaNombre, fontWeight = FontWeight.SemiBold)
@@ -134,16 +136,16 @@ private fun ConFamilia(vm: FamiliaViewModel, datos: PanelFamilia, codigo: String
     }
 
     Panel {
-        Text("Integrantes", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.familia_integrantes), style = MaterialTheme.typography.titleMedium)
         familia.miembros.forEachIndexed { i, m ->
             if (i > 0) Separador()
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Avatar("${m.nombres} ${m.apellidos}")
                 Column(Modifier.weight(1f)) {
                     Text("${m.nombres} ${m.apellidos}", fontWeight = FontWeight.Bold)
-                    Text("Desde ${fechaCorta(m.unidoEn)}", style = MaterialTheme.typography.bodySmall, color = ColorMuted)
+                    Text(stringResource(R.string.familia_desde, fechaCorta(m.unidoEn)), style = MaterialTheme.typography.bodySmall, color = ColorMuted)
                 }
-                Etiqueta(nombreRol(m.rol), tonoRol(m.rol))
+                Etiqueta(textoRol(m.rol), tonoRol(m.rol))
             }
         }
     }
@@ -152,27 +154,27 @@ private fun ConFamilia(vm: FamiliaViewModel, datos: PanelFamilia, codigo: String
         var correo by rememberSaveable { mutableStateOf("") }
         var rol by rememberSaveable { mutableStateOf("EDITOR") }
         Panel {
-            Text("Invitar integrante", style = MaterialTheme.typography.titleMedium)
-            CampoTexto(correo, { correo = it }, "Correo", teclado = KeyboardType.Email)
+            Text(stringResource(R.string.familia_invitar), style = MaterialTheme.typography.titleMedium)
+            CampoTexto(correo, { correo = it }, stringResource(R.string.campo_correo), teclado = KeyboardType.Email)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(rol == "EDITOR", { rol = "EDITOR" }, { Text("Editor") })
-                FilterChip(rol == "LECTOR", { rol = "LECTOR" }, { Text("Lector") })
+                FilterChip(rol == "EDITOR", { rol = "EDITOR" }, { Text(stringResource(R.string.rol_editor)) })
+                FilterChip(rol == "LECTOR", { rol = "LECTOR" }, { Text(stringResource(R.string.rol_lector)) })
             }
             TextoError(vm.error)
-            BotonPrincipal("Enviar invitación", vm.enviando, { vm.invitar(correo, rol); correo = "" })
+            BotonPrincipal(stringResource(R.string.enviar_invitacion), vm.enviando, { vm.invitar(correo, rol); correo = "" })
         }
 
         if (familia.invitacionesPendientes.isNotEmpty()) {
             Panel {
-                Text("Invitaciones pendientes", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.familia_invitaciones_pendientes), style = MaterialTheme.typography.titleMedium)
                 familia.invitacionesPendientes.forEachIndexed { idx, i ->
                     if (idx > 0) Separador()
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(i.correo, fontWeight = FontWeight.Bold)
-                            Text("${nombreRol(i.rol)} · vence ${fechaCorta(i.expiraEn)}", style = MaterialTheme.typography.bodySmall, color = ColorMuted)
+                            Text(stringResource(R.string.familia_invitacion_vence, textoRol(i.rol), fechaCorta(i.expiraEn)), style = MaterialTheme.typography.bodySmall, color = ColorMuted)
                         }
-                        TextButton(onClick = { vm.cancelar(i.id) }) { Text("Cancelar", color = ColorGasto, fontWeight = FontWeight.Bold) }
+                        TextButton(onClick = { vm.cancelar(i.id) }) { Text(stringResource(R.string.cancelar), color = ColorGasto, fontWeight = FontWeight.Bold) }
                     }
                 }
             }

@@ -175,9 +175,13 @@ fun BarraApilada(segmentos: List<SegmentoDona>, modifier: Modifier = Modifier) {
     }
 }
 
-/** Mes "2026-11" → "nov". */
-fun mesCorto(mes: String): String {
-    val nombres = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+/** Mes "2026-11" → "nov" (en español) o "Nov" (en el idioma del dispositivo). */
+fun mesCorto(mes: String, idioma: java.util.Locale = java.util.Locale.getDefault()): String {
     val numero = mes.substringAfter('-', "").take(2).toIntOrNull() ?: return mes.take(3)
-    return nombres.getOrElse(numero - 1) { mes }
+    if (numero !in 1..12) return mes
+    if (idioma.language == "es") {
+        val nombres = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+        return nombres[numero - 1]
+    }
+    return java.time.Month.of(numero).getDisplayName(java.time.format.TextStyle.SHORT, idioma).removeSuffix(".")
 }

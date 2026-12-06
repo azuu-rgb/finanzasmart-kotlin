@@ -1,5 +1,7 @@
 package mx.finanzasmart.app.movimientos.ui
 
+import mx.finanzasmart.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.Alignment
@@ -75,7 +77,7 @@ fun PantallaMovimientos(vm: MovimientosViewModel, puedeEditar: Boolean) {
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            if (puedeEditar) BotonAgregar("Nuevo movimiento", vm::abrirFormulario)
+            if (puedeEditar) BotonAgregar(stringResource(R.string.movimientos_nuevo), vm::abrirFormulario)
         },
     ) { relleno ->
         ContenidoCarga(vm.estado, vm::recargar) { datos ->
@@ -98,22 +100,22 @@ fun PantallaMovimientos(vm: MovimientosViewModel, puedeEditar: Boolean) {
                                     color = Color.White,
                                     maxLines = 1,
                                 )
-                                Text("Saldo disponible", style = MaterialTheme.typography.bodySmall, color = ColorGrisClaro)
+                                Text(stringResource(R.string.saldo_disponible), style = MaterialTheme.typography.bodySmall, color = ColorGrisClaro)
                             }
                         }
                     }
                 }
                 item {
-                    TituloSeccion("Movimientos", Modifier.padding(horizontal = 16.dp))
+                    TituloSeccion(stringResource(R.string.seccion_movimientos), Modifier.padding(horizontal = 16.dp))
                 }
                 item {
                     Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(vm.filtro == null, { vm.filtrar(null) }, { Text("Todos") })
-                        FilterChip(vm.filtro == "INGRESO", { vm.filtrar("INGRESO") }, { Text("Ingresos") })
-                        FilterChip(vm.filtro == "GASTO", { vm.filtrar("GASTO") }, { Text("Gastos") })
+                        FilterChip(vm.filtro == null, { vm.filtrar(null) }, { Text(stringResource(R.string.filtro_todos)) })
+                        FilterChip(vm.filtro == "INGRESO", { vm.filtrar("INGRESO") }, { Text(stringResource(R.string.ingresos)) })
+                        FilterChip(vm.filtro == "GASTO", { vm.filtrar("GASTO") }, { Text(stringResource(R.string.gastos)) })
                     }
                 }
-                if (datos.movimientos.isEmpty()) item { MensajeVacio("Aún no hay movimientos. Registra tu primer ingreso o gasto con el botón +.") }
+                if (datos.movimientos.isEmpty()) item { MensajeVacio(stringResource(R.string.movimientos_vacio)) }
                 items(datos.movimientos, key = { it.id }) { m ->
                     Panel(Modifier.padding(horizontal = 16.dp), relleno = 12.dp) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -137,7 +139,7 @@ fun PantallaMovimientos(vm: MovimientosViewModel, puedeEditar: Boolean) {
                                 fontWeight = FontWeight.Bold,
                             )
                             if (puedeEditar) {
-                                IconButton(onClick = { porEliminar = m }) { Icon(Icons.Outlined.Delete, "Eliminar", tint = ColorMuted) }
+                                IconButton(onClick = { porEliminar = m }) { Icon(Icons.Outlined.Delete, stringResource(R.string.eliminar), tint = ColorMuted) }
                             }
                         }
                     }
@@ -148,8 +150,8 @@ fun PantallaMovimientos(vm: MovimientosViewModel, puedeEditar: Boolean) {
 
     porEliminar?.let { m ->
         DialogoConfirmar(
-            "Eliminar movimiento",
-            "Se eliminará «${m.descripcion ?: m.categoriaNombre}» por ${dinero(m.monto, m.monedaCodigo)} y se ajustará el saldo de la cuenta.",
+            stringResource(R.string.movimientos_eliminar_titulo),
+            stringResource(R.string.movimientos_eliminar_mensaje, m.descripcion ?: m.categoriaNombre.orEmpty(), dinero(m.monto, m.monedaCodigo)),
             alConfirmar = { vm.eliminar(m) },
             alCerrar = { porEliminar = null },
         )
@@ -164,22 +166,22 @@ private fun DialogoMovimiento(vm: MovimientosViewModel) {
     AlertDialog(
         onDismissRequest = vm::cerrarFormulario,
         containerColor = Color.White,
-        title = { Text("Nuevo movimiento", fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(R.string.movimientos_nuevo), fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(f.tipo == "GASTO", { vm.editar { copy(tipo = "GASTO") } }, { Text("Gasto") })
-                    FilterChip(f.tipo == "INGRESO", { vm.editar { copy(tipo = "INGRESO") } }, { Text("Ingreso") })
+                    FilterChip(f.tipo == "GASTO", { vm.editar { copy(tipo = "GASTO") } }, { Text(stringResource(R.string.gasto)) })
+                    FilterChip(f.tipo == "INGRESO", { vm.editar { copy(tipo = "INGRESO") } }, { Text(stringResource(R.string.ingreso)) })
                 }
-                CampoTexto(f.monto, { v -> vm.editar { copy(monto = v) } }, "Monto", teclado = KeyboardType.Decimal)
-                Selector("Categoría", vm.categorias, f.categoria, { it.nombre }, { c -> vm.editar { copy(categoria = c) } }, Modifier.fillMaxWidth())
-                Selector("Cuenta", cuentas, f.cuenta, { it.nombre }, { c -> vm.editar { copy(cuenta = c) } }, Modifier.fillMaxWidth())
-                CampoTexto(f.fecha, { v -> vm.editar { copy(fecha = v) } }, "Fecha (AAAA-MM-DD)")
-                CampoTexto(f.descripcion, { v -> vm.editar { copy(descripcion = v) } }, "Descripción (opcional)")
+                CampoTexto(f.monto, { v -> vm.editar { copy(monto = v) } }, stringResource(R.string.campo_monto), teclado = KeyboardType.Decimal)
+                Selector(stringResource(R.string.campo_categoria), vm.categorias, f.categoria, { it.nombre }, { c -> vm.editar { copy(categoria = c) } }, Modifier.fillMaxWidth())
+                Selector(stringResource(R.string.campo_cuenta), cuentas, f.cuenta, { it.nombre }, { c -> vm.editar { copy(cuenta = c) } }, Modifier.fillMaxWidth())
+                CampoTexto(f.fecha, { v -> vm.editar { copy(fecha = v) } }, stringResource(R.string.campo_fecha))
+                CampoTexto(f.descripcion, { v -> vm.editar { copy(descripcion = v) } }, stringResource(R.string.campo_descripcion_opcional))
                 TextoError(vm.error)
             }
         },
-        confirmButton = { BotonPrincipal("Guardar", vm.enviando, vm::guardar) },
-        dismissButton = { TextButton(onClick = vm::cerrarFormulario) { Text("Cancelar", color = ColorTinta) } },
+        confirmButton = { BotonPrincipal(stringResource(R.string.guardar), vm.enviando, vm::guardar) },
+        dismissButton = { TextButton(onClick = vm::cerrarFormulario) { Text(stringResource(R.string.cancelar), color = ColorTinta) } },
     )
 }

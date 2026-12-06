@@ -1,3 +1,191 @@
 <resources>
     <string name="app_name">FinanzaSmart</string>
+
+    <!-- Navegación -->
+    <string name="seccion_movimientos">Movimientos</string>
+    <string name="seccion_presupuestos">Presupuestos</string>
+    <string name="seccion_metas">Metas</string>
+    <string name="seccion_analisis">Análisis</string>
+    <string name="seccion_familia">Familia</string>
+    <string name="notificaciones">Notificaciones</string>
+    <string name="perfil">Perfil</string>
+    <string name="espacio_familiar">ESPACIO FAMILIAR</string>
+    <string name="espacio_personal">ESPACIO PERSONAL</string>
+    <string name="espacio_personal_opcion">Personal</string>
+    <string name="espacio_familia_nombre">%1$s (familia)</string>
+    <string name="cambiar_espacio">Cambiar espacio</string>
+
+    <!-- Comunes -->
+    <string name="reintentar">Reintentar</string>
+    <string name="confirmar">Confirmar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="guardar">Guardar</string>
+    <string name="guardar_cambios">Guardar cambios</string>
+    <string name="eliminar">Eliminar</string>
+    <string name="crear">Crear</string>
+    <string name="continuar">Continuar</string>
+    <string name="volver">Volver</string>
+    <string name="cerrar">Cerrar</string>
+    <string name="compartir">Compartir</string>
+    <string name="actualizar">Actualizar</string>
+    <string name="descartar">Descartar</string>
+    <string name="ingreso">Ingreso</string>
+    <string name="gasto">Gasto</string>
+    <string name="ingresos">Ingresos</string>
+    <string name="gastos">Gastos</string>
+    <string name="filtro_todos">Todos</string>
+    <string name="saldo_disponible">Saldo disponible</string>
+    <string name="mes_anterior">Mes anterior</string>
+    <string name="mes_siguiente">Mes siguiente</string>
+    <string name="monto_de_monto">%1$s de %2$s</string>
+
+    <!-- Campos de formulario -->
+    <string name="campo_correo">Correo</string>
+    <string name="campo_contrasena">Contraseña</string>
+    <string name="campo_confirmar_contrasena">Confirmar contraseña</string>
+    <string name="campo_nombres">Nombre(s)</string>
+    <string name="campo_apellidos">Apellidos</string>
+    <string name="campo_telefono">Teléfono</string>
+    <string name="campo_telefono_10">Teléfono (10 dígitos)</string>
+    <string name="campo_nombre">Nombre</string>
+    <string name="campo_nombre_familia">Nombre de la familia</string>
+    <string name="campo_codigo_familia">Código (FAM-XXXX-XXXX)</string>
+    <string name="campo_codigo">Código</string>
+    <string name="campo_monto">Monto</string>
+    <string name="campo_monto_objetivo">Monto objetivo</string>
+    <string name="campo_fecha">Fecha (AAAA-MM-DD)</string>
+    <string name="campo_fecha_limite">Fecha límite (AAAA-MM-DD)</string>
+    <string name="campo_descripcion_opcional">Descripción (opcional)</string>
+    <string name="campo_nota_opcional">Nota (opcional)</string>
+    <string name="campo_categoria">Categoría</string>
+    <string name="campo_categoria_gasto">Categoría de gasto</string>
+    <string name="campo_cuenta">Cuenta</string>
+    <string name="campo_limite_mensual">Límite mensual</string>
+    <string name="campo_avisarme_al" formatted="false">Avisarme al (%)</string>
+
+    <!-- Autenticación -->
+    <string name="lema">Tus finanzas personales y familiares, en orden.</string>
+    <string name="login_titulo">Inicia sesión</string>
+    <string name="login_subtitulo">Controla tus gastos, presupuestos y metas, solo o en familia.</string>
+    <string name="entrar">Entrar</string>
+    <string name="ir_a_registro">¿No tienes cuenta? Regístrate</string>
+    <string name="verificar_mi_correo">Verificar mi correo</string>
+    <string name="registro_titulo">Crea tu cuenta</string>
+    <string name="registro_subtitulo">Te enviaremos un código para verificar tu correo.</string>
+    <string name="registro_plan_pregunta">¿Cómo usarás FinanzaSmart?</string>
+    <string name="plan_individual">Solo yo</string>
+    <string name="plan_crear_familia">Crear una familia</string>
+    <string name="plan_unirse_familia">Unirme a una familia</string>
+    <string name="registrarme">Registrarme</string>
+    <string name="ya_tengo_cuenta">Ya tengo cuenta</string>
+    <string name="verificar_titulo">Verifica tu correo</string>
+    <string name="verificar_subtitulo">Escribe el código de 8 caracteres que enviamos a %1$s.</string>
+    <string name="verificar">Verificar</string>
+    <string name="reenviar_codigo">Reenviar código</string>
+
+    <!-- Movimientos -->
+    <string name="movimientos_nuevo">Nuevo movimiento</string>
+    <string name="movimientos_vacio">Aún no hay movimientos. Registra tu primer ingreso o gasto con el botón +.</string>
+    <string name="movimientos_eliminar_titulo">Eliminar movimiento</string>
+    <string name="movimientos_eliminar_mensaje">Se eliminará «%1$s» por %2$s y se ajustará el saldo de la cuenta.</string>
+
+    <!-- Presupuestos -->
+    <string name="presupuestos_nuevo">Nuevo presupuesto</string>
+    <string name="presupuestos_nuevo_periodo">Nuevo presupuesto (%1$s)</string>
+    <string name="presupuestos_editar">Editar %1$s</string>
+    <string name="presupuestos_periodo">Periodo %1$s</string>
+    <string name="presupuestos_vacio">No hay presupuestos para este mes. Crea uno por categoría para recibir alertas.</string>
+    <string name="presupuestos_gastado_mes">GASTADO ESTE MES</string>
+    <string name="presupuestos_de_presupuestados">de %1$s presupuestados</string>
+    <string name="presupuestos_en_que_se_va">¿En qué se va tu dinero?</string>
+    <string name="presupuesto_excedido">Excedido</string>
+    <string name="presupuesto_cerca_limite">Cerca del límite</string>
+    <string name="presupuesto_en_orden">En orden</string>
+    <string name="presupuesto_alerta_al">Alerta al %1$d %%</string>
+
+    <!-- Metas -->
+    <string name="metas_nueva">Nueva meta</string>
+    <string name="metas_nueva_titulo">Nueva meta de ahorro</string>
+    <string name="metas_titulo">Tus metas de ahorro</string>
+    <string name="metas_vacio">Define una meta de ahorro, por ejemplo un viaje o un fondo de emergencia.</string>
+    <string name="metas_de_objetivo">de %1$s</string>
+    <string name="metas_fecha_limite_faltan">Fecha límite: %1$s · faltan %2$s</string>
+    <string name="metas_aportar_a">Aportar a «%1$s»</string>
+    <string name="metas_faltan">Faltan %1$s</string>
+    <string name="aportar">Aportar</string>
+
+    <!-- Estados y roles -->
+    <string name="estado_activa">Activa</string>
+    <string name="estado_lograda">Lograda</string>
+    <string name="estado_pausada">Pausada</string>
+    <string name="estado_cancelada">Cancelada</string>
+    <string name="estado_pendiente">Pendiente</string>
+    <string name="estado_aceptada">Aceptada</string>
+    <string name="estado_expirada">Expirada</string>
+    <string name="rol_admin">Administrador</string>
+    <string name="rol_editor">Editor</string>
+    <string name="rol_lector">Lector</string>
+
+    <!-- Análisis y reportes -->
+    <string name="analisis_gastos_mes">GASTOS DEL MES</string>
+    <string name="analisis_ingresos_mes">INGRESOS DEL MES</string>
+    <string name="analisis_n_categorias">%1$d categorías</string>
+    <string name="analisis_por_categoria">Por categoría</string>
+    <string name="analisis_sin_movimientos">Sin movimientos este mes.</string>
+    <string name="analisis_exportar">Ver y exportar reporte</string>
+    <string name="analisis_gasto_proyeccion">Gasto mensual y proyección</string>
+    <string name="analisis_sin_historial">Aún no hay suficiente historial.</string>
+    <string name="analisis_real">Real</string>
+    <string name="analisis_proyectado">Proyectado</string>
+    <string name="analisis_promedio">Promedio</string>
+    <string name="analisis_promedio_mensual">Promedio mensual</string>
+    <string name="analisis_proximo_mes">Próximo mes</string>
+    <string name="analisis_recomendaciones">Recomendaciones</string>
+    <string name="analisis_sin_recomendaciones">Sin recomendaciones por ahora.</string>
+    <string name="prioridad_critica">Crítica</string>
+    <string name="prioridad_aviso">Aviso</string>
+    <string name="prioridad_info">Info</string>
+    <string name="compartir_reporte">Compartir reporte</string>
+    <string name="reporte_vista_previa">Vista previa del reporte</string>
+    <string name="reporte_filas_columnas">%1$d filas · %2$d columnas</string>
+    <string name="reporte_filas_mas">…y %1$d filas más en el archivo.</string>
+
+    <!-- Consejos -->
+    <string name="consejos_titulo">Consejos de ahorro</string>
+    <string name="consejos_con_ia">Con IA</string>
+    <string name="consejos_con_reglas">Con reglas</string>
+    <string name="consejos_sin_datos">Registra más movimientos para recibir consejos.</string>
+    <string name="consejos_ahorro_estimado">Ahorro estimado: %1$s al mes</string>
+
+    <!-- Familia -->
+    <string name="familia_titulo">Finanzas en familia</string>
+    <string name="familia_descripcion">Comparte gastos, presupuestos y metas con tu familia. Crea una o únete con el código que te compartieron.</string>
+    <string name="familia_crear_titulo">Crear familia</string>
+    <string name="familia_unirme_codigo">Unirme con código</string>
+    <string name="unirme">Unirme</string>
+    <string name="familia_saldo_de">Saldo de %1$s</string>
+    <string name="familia_codigo_unirse">Código para unirse: %1$s</string>
+    <string name="familia_presupuestos">Presupuestos familiares</string>
+    <string name="familia_integrantes">Integrantes</string>
+    <string name="familia_desde">Desde %1$s</string>
+    <string name="familia_invitar">Invitar integrante</string>
+    <string name="enviar_invitacion">Enviar invitación</string>
+    <string name="familia_invitaciones_pendientes">Invitaciones pendientes</string>
+    <string name="familia_invitacion_vence">%1$s · vence %2$s</string>
+    <string name="invitacion_titulo">Invitación familiar</string>
+    <string name="invitacion_detalle">Te invitaron a «%1$s» como %2$s.</string>
+    <string name="invitacion_enviada_a">Enviada a %1$s. Vence el %2$s.</string>
+    <string name="invitacion_no_disponible">Esta invitación ya no está disponible (%1$s).</string>
+    <string name="aceptar_invitacion">Aceptar invitación</string>
+    <string name="ahora_no">Ahora no</string>
+
+    <!-- Notificaciones y perfil -->
+    <string name="notificaciones_vacio">No tienes notificaciones.</string>
+    <string name="notificacion_no_leida">No leída</string>
+    <string name="perfil_moneda">Moneda: %1$s</string>
+    <string name="perfil_datos_personales">Datos personales</string>
+    <string name="cambiar_contrasena">Cambiar contraseña</string>
+    <string name="contrasena_actual">Contraseña actual</string>
+    <string name="contrasena_nueva">Nueva contraseña</string>
+    <string name="cerrar_sesion">Cerrar sesión</string>
 </resources>

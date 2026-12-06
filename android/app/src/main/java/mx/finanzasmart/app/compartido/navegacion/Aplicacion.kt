@@ -1,6 +1,9 @@
 package mx.finanzasmart.app.compartido.navegacion
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.res.stringResource
+import mx.finanzasmart.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,12 +90,12 @@ import mx.finanzasmart.app.perfil.viewmodels.PerfilViewModel
 import mx.finanzasmart.app.presupuestos.ui.PantallaPresupuestos
 import mx.finanzasmart.app.presupuestos.viewmodels.PresupuestosViewModel
 
-private enum class Seccion(val ruta: String, val titulo: String, val icono: ImageVector) {
-    MOVIMIENTOS("movimientos", "Movimientos", Icons.AutoMirrored.Filled.ReceiptLong),
-    PRESUPUESTOS("presupuestos", "Presupuestos", Icons.Filled.Savings),
-    METAS("metas", "Metas", Icons.Filled.Flag),
-    ANALISIS("analisis", "Análisis", Icons.Filled.Insights),
-    FAMILIA("familia", "Familia", Icons.Filled.Groups),
+private enum class Seccion(val ruta: String, @StringRes val titulo: Int, val icono: ImageVector) {
+    MOVIMIENTOS("movimientos", R.string.seccion_movimientos, Icons.AutoMirrored.Filled.ReceiptLong),
+    PRESUPUESTOS("presupuestos", R.string.seccion_presupuestos, Icons.Filled.Savings),
+    METAS("metas", R.string.seccion_metas, Icons.Filled.Flag),
+    ANALISIS("analisis", R.string.seccion_analisis, Icons.Filled.Insights),
+    FAMILIA("familia", R.string.seccion_familia, Icons.Filled.Groups),
 }
 
 /** Raíz de la app: decide entre el flujo de autenticación y la app principal. */
@@ -155,8 +158,8 @@ private fun AppPrincipal(c: Contenedor, sesion: EstadoSesion.Activa, invitacion:
                     title = { SelectorEspacio(sesion) { id -> alcance.launch { c.gestorSesion.cambiarEspacio(id) } } },
                     navigationIcon = { Logo(Modifier.padding(start = 12.dp, end = 4.dp), tamano = 30.dp, soloMarca = true) },
                     actions = {
-                        BotonCircular(Icons.Filled.Notifications, "Notificaciones") { nav.navigate("notificaciones") }
-                        BotonCircular(Icons.Filled.Person, "Perfil") { nav.navigate("perfil") }
+                        BotonCircular(Icons.Filled.Notifications, stringResource(R.string.notificaciones)) { nav.navigate("notificaciones") }
+                        BotonCircular(Icons.Filled.Person, stringResource(R.string.perfil)) { nav.navigate("perfil") }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
@@ -180,7 +183,7 @@ private fun AppPrincipal(c: Contenedor, sesion: EstadoSesion.Activa, invitacion:
                             }
                         },
                         icon = { Icon(s.icono, null) },
-                        label = { Text(s.titulo, maxLines = 1) },
+                        label = { Text(stringResource(s.titulo), maxLines = 1) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = ColorTinta,
                             selectedTextColor = ColorTinta,
@@ -240,18 +243,18 @@ private fun SelectorEspacio(sesion: EstadoSesion.Activa, alElegir: (String) -> U
     TextButton(onClick = { abierto = true }) {
         Column {
             Text(
-                if (sesion.espacio.esFamiliar) "ESPACIO FAMILIAR" else "ESPACIO PERSONAL",
+                stringResource(if (sesion.espacio.esFamiliar) R.string.espacio_familiar else R.string.espacio_personal),
                 style = EstiloEtiqueta,
                 color = ColorMenta,
             )
             Text(sesion.espacio.nombre, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Icon(Icons.Filled.ArrowDropDown, "Cambiar espacio", tint = Color.White)
+        Icon(Icons.Filled.ArrowDropDown, stringResource(R.string.cambiar_espacio), tint = Color.White)
     }
     DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
         sesion.contexto.espacios.forEach { e ->
             DropdownMenuItem(
-                text = { Text(if (e.esFamiliar) "${e.nombre} (familia)" else "Personal") },
+                text = { Text(if (e.esFamiliar) stringResource(R.string.espacio_familia_nombre, e.nombre) else stringResource(R.string.espacio_personal_opcion)) },
                 onClick = { abierto = false; alElegir(e.id) },
             )
         }

@@ -1,0 +1,189 @@
+<resources>
+    <!-- Navigation -->
+    <string name="seccion_movimientos">Transactions</string>
+    <string name="seccion_presupuestos">Budgets</string>
+    <string name="seccion_metas">Goals</string>
+    <string name="seccion_analisis">Insights</string>
+    <string name="seccion_familia">Family</string>
+    <string name="notificaciones">Notifications</string>
+    <string name="perfil">Profile</string>
+    <string name="espacio_familiar">FAMILY SPACE</string>
+    <string name="espacio_personal">PERSONAL SPACE</string>
+    <string name="espacio_personal_opcion">Personal</string>
+    <string name="espacio_familia_nombre">%1$s (family)</string>
+    <string name="cambiar_espacio">Switch space</string>
+
+    <!-- Common -->
+    <string name="reintentar">Retry</string>
+    <string name="confirmar">Confirm</string>
+    <string name="cancelar">Cancel</string>
+    <string name="guardar">Save</string>
+    <string name="guardar_cambios">Save changes</string>
+    <string name="eliminar">Delete</string>
+    <string name="crear">Create</string>
+    <string name="continuar">Continue</string>
+    <string name="volver">Back</string>
+    <string name="cerrar">Close</string>
+    <string name="compartir">Share</string>
+    <string name="actualizar">Refresh</string>
+    <string name="descartar">Dismiss</string>
+    <string name="ingreso">Income</string>
+    <string name="gasto">Expense</string>
+    <string name="ingresos">Income</string>
+    <string name="gastos">Expenses</string>
+    <string name="filtro_todos">All</string>
+    <string name="saldo_disponible">Available balance</string>
+    <string name="mes_anterior">Previous month</string>
+    <string name="mes_siguiente">Next month</string>
+    <string name="monto_de_monto">%1$s of %2$s</string>
+
+    <!-- Form fields -->
+    <string name="campo_correo">Email</string>
+    <string name="campo_contrasena">Password</string>
+    <string name="campo_confirmar_contrasena">Confirm password</string>
+    <string name="campo_nombres">First name(s)</string>
+    <string name="campo_apellidos">Last name(s)</string>
+    <string name="campo_telefono">Phone</string>
+    <string name="campo_telefono_10">Phone (10 digits)</string>
+    <string name="campo_nombre">Name</string>
+    <string name="campo_nombre_familia">Family name</string>
+    <string name="campo_codigo_familia">Code (FAM-XXXX-XXXX)</string>
+    <string name="campo_codigo">Code</string>
+    <string name="campo_monto">Amount</string>
+    <string name="campo_monto_objetivo">Target amount</string>
+    <string name="campo_fecha">Date (YYYY-MM-DD)</string>
+    <string name="campo_fecha_limite">Deadline (YYYY-MM-DD)</string>
+    <string name="campo_descripcion_opcional">Description (optional)</string>
+    <string name="campo_nota_opcional">Note (optional)</string>
+    <string name="campo_categoria">Category</string>
+    <string name="campo_categoria_gasto">Expense category</string>
+    <string name="campo_cuenta">Account</string>
+    <string name="campo_limite_mensual">Monthly limit</string>
+    <string name="campo_avisarme_al" formatted="false">Alert me at (%)</string>
+
+    <!-- Authentication -->
+    <string name="lema">Your personal and family finances, in order.</string>
+    <string name="login_titulo">Sign in</string>
+    <string name="login_subtitulo">Track your spending, budgets and goals, on your own or with your family.</string>
+    <string name="entrar">Sign in</string>
+    <string name="ir_a_registro">Don\'t have an account? Sign up</string>
+    <string name="verificar_mi_correo">Verify my email</string>
+    <string name="registro_titulo">Create your account</string>
+    <string name="registro_subtitulo">We\'ll send you a code to verify your email.</string>
+    <string name="registro_plan_pregunta">How will you use FinanzaSmart?</string>
+    <string name="plan_individual">Just me</string>
+    <string name="plan_crear_familia">Create a family</string>
+    <string name="plan_unirse_familia">Join a family</string>
+    <string name="registrarme">Sign up</string>
+    <string name="ya_tengo_cuenta">I already have an account</string>
+    <string name="verificar_titulo">Verify your email</string>
+    <string name="verificar_subtitulo">Enter the 8-character code we sent to %1$s.</string>
+    <string name="verificar">Verify</string>
+    <string name="reenviar_codigo">Resend code</string>
+
+    <!-- Transactions -->
+    <string name="movimientos_nuevo">New transaction</string>
+    <string name="movimientos_vacio">No transactions yet. Add your first income or expense with the + button.</string>
+    <string name="movimientos_eliminar_titulo">Delete transaction</string>
+    <string name="movimientos_eliminar_mensaje">“%1$s” for %2$s will be deleted and the account balance will be adjusted.</string>
+
+    <!-- Budgets -->
+    <string name="presupuestos_nuevo">New budget</string>
+    <string name="presupuestos_nuevo_periodo">New budget (%1$s)</string>
+    <string name="presupuestos_editar">Edit %1$s</string>
+    <string name="presupuestos_periodo">Period %1$s</string>
+    <string name="presupuestos_vacio">No budgets for this month. Create one per category to get alerts.</string>
+    <string name="presupuestos_gastado_mes">SPENT THIS MONTH</string>
+    <string name="presupuestos_de_presupuestados">of %1$s budgeted</string>
+    <string name="presupuestos_en_que_se_va">Where does your money go?</string>
+    <string name="presupuesto_excedido">Over budget</string>
+    <string name="presupuesto_cerca_limite">Near the limit</string>
+    <string name="presupuesto_en_orden">On track</string>
+    <string name="presupuesto_alerta_al">Alert at %1$d %%</string>
+
+    <!-- Goals -->
+    <string name="metas_nueva">New goal</string>
+    <string name="metas_nueva_titulo">New savings goal</string>
+    <string name="metas_titulo">Your savings goals</string>
+    <string name="metas_vacio">Set a savings goal, for example a trip or an emergency fund.</string>
+    <string name="metas_de_objetivo">of %1$s</string>
+    <string name="metas_fecha_limite_faltan">Deadline: %1$s · %2$s to go</string>
+    <string name="metas_aportar_a">Contribute to “%1$s”</string>
+    <string name="metas_faltan">%1$s to go</string>
+    <string name="aportar">Contribute</string>
+
+    <!-- States and roles -->
+    <string name="estado_activa">Active</string>
+    <string name="estado_lograda">Achieved</string>
+    <string name="estado_pausada">Paused</string>
+    <string name="estado_cancelada">Cancelled</string>
+    <string name="estado_pendiente">Pending</string>
+    <string name="estado_aceptada">Accepted</string>
+    <string name="estado_expirada">Expired</string>
+    <string name="rol_admin">Administrator</string>
+    <string name="rol_editor">Editor</string>
+    <string name="rol_lector">Viewer</string>
+
+    <!-- Insights and reports -->
+    <string name="analisis_gastos_mes">EXPENSES THIS MONTH</string>
+    <string name="analisis_ingresos_mes">INCOME THIS MONTH</string>
+    <string name="analisis_n_categorias">%1$d categories</string>
+    <string name="analisis_por_categoria">By category</string>
+    <string name="analisis_sin_movimientos">No transactions this month.</string>
+    <string name="analisis_exportar">View and export report</string>
+    <string name="analisis_gasto_proyeccion">Monthly spending and forecast</string>
+    <string name="analisis_sin_historial">Not enough history yet.</string>
+    <string name="analisis_real">Actual</string>
+    <string name="analisis_proyectado">Forecast</string>
+    <string name="analisis_promedio">Average</string>
+    <string name="analisis_promedio_mensual">Monthly average</string>
+    <string name="analisis_proximo_mes">Next month</string>
+    <string name="analisis_recomendaciones">Recommendations</string>
+    <string name="analisis_sin_recomendaciones">No recommendations for now.</string>
+    <string name="prioridad_critica">Critical</string>
+    <string name="prioridad_aviso">Warning</string>
+    <string name="prioridad_info">Info</string>
+    <string name="compartir_reporte">Share report</string>
+    <string name="reporte_vista_previa">Report preview</string>
+    <string name="reporte_filas_columnas">%1$d rows · %2$d columns</string>
+    <string name="reporte_filas_mas">…and %1$d more rows in the file.</string>
+
+    <!-- Tips -->
+    <string name="consejos_titulo">Saving tips</string>
+    <string name="consejos_con_ia">AI</string>
+    <string name="consejos_con_reglas">Rules</string>
+    <string name="consejos_sin_datos">Add more transactions to get tips.</string>
+    <string name="consejos_ahorro_estimado">Estimated savings: %1$s per month</string>
+
+    <!-- Family -->
+    <string name="familia_titulo">Family finances</string>
+    <string name="familia_descripcion">Share expenses, budgets and goals with your family. Create one or join with the code you were given.</string>
+    <string name="familia_crear_titulo">Create family</string>
+    <string name="familia_unirme_codigo">Join with a code</string>
+    <string name="unirme">Join</string>
+    <string name="familia_saldo_de">Balance for %1$s</string>
+    <string name="familia_codigo_unirse">Join code: %1$s</string>
+    <string name="familia_presupuestos">Family budgets</string>
+    <string name="familia_integrantes">Members</string>
+    <string name="familia_desde">Since %1$s</string>
+    <string name="familia_invitar">Invite a member</string>
+    <string name="enviar_invitacion">Send invitation</string>
+    <string name="familia_invitaciones_pendientes">Pending invitations</string>
+    <string name="familia_invitacion_vence">%1$s · expires %2$s</string>
+    <string name="invitacion_titulo">Family invitation</string>
+    <string name="invitacion_detalle">You were invited to “%1$s” as %2$s.</string>
+    <string name="invitacion_enviada_a">Sent to %1$s. Expires on %2$s.</string>
+    <string name="invitacion_no_disponible">This invitation is no longer available (%1$s).</string>
+    <string name="aceptar_invitacion">Accept invitation</string>
+    <string name="ahora_no">Not now</string>
+
+    <!-- Notifications and profile -->
+    <string name="notificaciones_vacio">You have no notifications.</string>
+    <string name="notificacion_no_leida">Unread</string>
+    <string name="perfil_moneda">Currency: %1$s</string>
+    <string name="perfil_datos_personales">Personal details</string>
+    <string name="cambiar_contrasena">Change password</string>
+    <string name="contrasena_actual">Current password</string>
+    <string name="contrasena_nueva">New password</string>
+    <string name="cerrar_sesion">Sign out</string>
+</resources>
