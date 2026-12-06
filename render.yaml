@@ -28,3 +28,7 @@ services:
         value: FinanzaSmart
       - key: GEMINI_API_KEY
         sync: false
+      - key: AMQP_URL
+        sync: false
+      - key: MONGODB_URI
+        sync: false
