@@ -1,0 +1,153 @@
+package mx.finanzasmart.app.movimientos.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import mx.finanzasmart.app.compartido.ui.BotonPrincipal
+import mx.finanzasmart.app.compartido.ui.CampoTexto
+import mx.finanzasmart.app.compartido.ui.ColorGasto
+import mx.finanzasmart.app.compartido.ui.ColorIngreso
+import mx.finanzasmart.app.compartido.ui.ContenidoCarga
+import mx.finanzasmart.app.compartido.ui.DialogoConfirmar
+import mx.finanzasmart.app.compartido.ui.MensajeVacio
+import mx.finanzasmart.app.compartido.ui.Selector
+import mx.finanzasmart.app.compartido.ui.TextoError
+import mx.finanzasmart.app.compartido.ui.dinero
+import mx.finanzasmart.app.compartido.ui.fechaCorta
+import mx.finanzasmart.app.movimientos.entities.Movimiento
+import mx.finanzasmart.app.movimientos.viewmodels.MovimientosViewModel
+
+@Composable
+fun PantallaMovimientos(vm: MovimientosViewModel, puedeEditar: Boolean) {
+    val snackbar = remember { SnackbarHostState() }
+    var porEliminar by remember { mutableStateOf<Movimiento?>(null) }
+
+    LaunchedEffect(vm.aviso) {
+        vm.aviso?.let { snackbar.showSnackbar(it); vm.aviso = null }
+    }
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
+        floatingActionButton = {
+            if (puedeEditar) FloatingActionButton(onClick = vm::abrirFormulario) { Icon(Icons.Filled.Add, "Nuevo movimiento") }
+        },
+    ) { relleno ->
+        ContenidoCarga(vm.estado, vm::recargar) { datos ->
+            LazyColumn(Modifier.fillMaxSize().padding(relleno)) {
+                item {
+                    LazyRow(
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(datos.cuentas, key = { it.id }) { cuenta ->
+                            Card(Modifier.width(170.dp)) {
+                                Column(Modifier.padding(12.dp)) {
+                                    Text(cuenta.nombre, style = MaterialTheme.typography.labelLarge)
+                                    Text(dinero(cuenta.saldoActual, cuenta.monedaCodigo), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+                item {
+                    Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(vm.filtro == null, { vm.filtrar(null) }, { Text("Todos") })
+                        FilterChip(vm.filtro == "INGRESO", { vm.filtrar("INGRESO") }, { Text("Ingresos") })
+                        FilterChip(vm.filtro == "GASTO", { vm.filtrar("GASTO") }, { Text("Gastos") })
+                    }
+                }
+                if (datos.movimientos.isEmpty()) item { MensajeVacio("Aún no hay movimientos. Registra tu primer ingreso o gasto con el botón +.") }
+                items(datos.movimientos, key = { it.id }) { m ->
+                    ListItem(
+                        headlineContent = { Text(m.descripcion ?: m.categoriaNombre ?: m.tipo) },
+                        supportingContent = {
+                            Text(listOfNotNull(m.categoriaNombre, m.cuentaNombre, fechaCorta(m.fechaOperacion), m.integrante).joinToString(" · "))
+                        },
+                        trailingContent = {
+                            Row {
+                                Text(
+                                    (if (m.esIngreso) "+" else "−") + dinero(m.monto, m.monedaCodigo),
+                                    color = if (m.esIngreso) ColorIngreso else ColorGasto,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(top = 12.dp),
+                                )
+                                if (puedeEditar) IconButton(onClick = { porEliminar = m }) { Icon(Icons.Outlined.Delete, "Eliminar") }
+                            }
+                        },
+                    )
+                    HorizontalDivider()
+                }
+            }
+        }
+    }
+
+    porEliminar?.let { m ->
+        DialogoConfirmar(
+            "Eliminar movimiento",
+            "Se eliminará «${m.descripcion ?: m.categoriaNombre}» por ${dinero(m.monto, m.monedaCodigo)} y se ajustará el saldo de la cuenta.",
+            alConfirmar = { vm.eliminar(m) },
+            alCerrar = { porEliminar = null },
+        )
+    }
+    if (vm.formulario != null) DialogoMovimiento(vm)
+}
+
+@Composable
+private fun DialogoMovimiento(vm: MovimientosViewModel) {
+    val f = vm.formulario ?: return
+    val cuentas = (vm.estado as? mx.finanzasmart.app.compartido.ui.EstadoCarga.Listo)?.datos?.cuentas.orEmpty()
+    AlertDialog(
+        onDismissRequest = vm::cerrarFormulario,
+        title = { Text("Nuevo movimiento") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(f.tipo == "GASTO", { vm.editar { copy(tipo = "GASTO") } }, { Text("Gasto") })
+                    FilterChip(f.tipo == "INGRESO", { vm.editar { copy(tipo = "INGRESO") } }, { Text("Ingreso") })
+                }
+                CampoTexto(f.monto, { v -> vm.editar { copy(monto = v) } }, "Monto", teclado = KeyboardType.Decimal)
+                Selector("Categoría", vm.categorias, f.categoria, { it.nombre }, { c -> vm.editar { copy(categoria = c) } }, Modifier.fillMaxWidth())
+                Selector("Cuenta", cuentas, f.cuenta, { it.nombre }, { c -> vm.editar { copy(cuenta = c) } }, Modifier.fillMaxWidth())
+                CampoTexto(f.fecha, { v -> vm.editar { copy(fecha = v) } }, "Fecha (AAAA-MM-DD)")
+                CampoTexto(f.descripcion, { v -> vm.editar { copy(descripcion = v) } }, "Descripción (opcional)")
+                TextoError(vm.error)
+            }
+        },
+        confirmButton = { BotonPrincipal("Guardar", vm.enviando, vm::guardar) },
+        dismissButton = { TextButton(onClick = vm::cerrarFormulario) { Text("Cancelar") } },
+    )
+}

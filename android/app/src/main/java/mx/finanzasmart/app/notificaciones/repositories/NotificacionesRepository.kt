@@ -1,0 +1,14 @@
+package mx.finanzasmart.app.notificaciones.repositories
+
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.request.patch
+import mx.finanzasmart.app.compartido.red.exigirExito
+import mx.finanzasmart.app.compartido.red.leer
+import mx.finanzasmart.app.notificaciones.entities.Notificaciones
+
+class NotificacionesRepository(private val api: HttpClient) {
+    suspend fun listar(): Notificaciones = api.get("notificaciones").leer()
+
+    suspend fun marcarLeida(id: String) = api.patch("notificaciones/$id/leida").exigirExito()
+}

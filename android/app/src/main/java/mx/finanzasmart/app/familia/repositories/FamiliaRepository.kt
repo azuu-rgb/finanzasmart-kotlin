@@ -1,0 +1,37 @@
+package mx.finanzasmart.app.familia.repositories
+
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import mx.finanzasmart.app.compartido.red.exigirExito
+import mx.finanzasmart.app.compartido.red.leer
+import mx.finanzasmart.app.familia.entities.ConsultaInvitacion
+import mx.finanzasmart.app.familia.entities.CrearFamiliaPeticion
+import mx.finanzasmart.app.familia.entities.CrearInvitacionPeticion
+import mx.finanzasmart.app.familia.entities.Familia
+import mx.finanzasmart.app.familia.entities.FamiliaCreada
+import mx.finanzasmart.app.familia.entities.InvitacionCreada
+import mx.finanzasmart.app.familia.entities.ResumenFamiliar
+import mx.finanzasmart.app.familia.entities.UnionFamilia
+import mx.finanzasmart.app.familia.entities.UnirseFamiliaPeticion
+
+class FamiliaRepository(private val api: HttpClient) {
+    suspend fun crear(nombre: String): FamiliaCreada = api.post("familias") { setBody(CrearFamiliaPeticion(nombre)) }.leer()
+
+    suspend fun unirse(codigo: String): UnionFamilia = api.post("familias/unirse") { setBody(UnirseFamiliaPeticion(codigo)) }.leer()
+
+    suspend fun detalle(id: String): Familia = api.get("familias/$id").leer()
+
+    suspend fun resumen(id: String): ResumenFamiliar = api.get("familias/$id/resumen").leer()
+
+    suspend fun invitar(id: String, correo: String, rol: String): InvitacionCreada =
+        api.post("familias/$id/invitaciones") { setBody(CrearInvitacionPeticion(correo, rol)) }.leer()
+
+    suspend fun cancelarInvitacion(id: String, invitacionId: String) =
+        api.post("familias/$id/invitaciones/$invitacionId/cancelar").exigirExito()
+
+    suspend fun consultarInvitacion(token: String): ConsultaInvitacion = api.get("invitaciones/$token").leer()
+
+    suspend fun aceptarInvitacion(token: String): UnionFamilia = api.post("invitaciones/$token/aceptar").leer()
+}

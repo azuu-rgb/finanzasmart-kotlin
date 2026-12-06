@@ -1,0 +1,208 @@
+package mx.finanzasmart.app.compartido.navegacion
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import mx.finanzasmart.app.Contenedor
+import mx.finanzasmart.app.analisis.ui.PantallaAnalisis
+import mx.finanzasmart.app.analisis.viewmodels.AnalisisViewModel
+import mx.finanzasmart.app.autenticacion.ui.PantallaLogin
+import mx.finanzasmart.app.autenticacion.ui.PantallaRegistro
+import mx.finanzasmart.app.autenticacion.ui.PantallaVerificar
+import mx.finanzasmart.app.autenticacion.viewmodels.AutenticacionViewModel
+import mx.finanzasmart.app.compartido.sesion.EstadoSesion
+import mx.finanzasmart.app.compartido.ui.Cargando
+import mx.finanzasmart.app.compartido.ui.PantallaError
+import mx.finanzasmart.app.consejos.viewmodels.ConsejosViewModel
+import mx.finanzasmart.app.familia.ui.PantallaFamilia
+import mx.finanzasmart.app.familia.ui.PantallaInvitacion
+import mx.finanzasmart.app.familia.viewmodels.FamiliaViewModel
+import mx.finanzasmart.app.familia.viewmodels.InvitacionViewModel
+import mx.finanzasmart.app.metas.ui.PantallaMetas
+import mx.finanzasmart.app.metas.viewmodels.MetasViewModel
+import mx.finanzasmart.app.movimientos.ui.PantallaMovimientos
+import mx.finanzasmart.app.movimientos.viewmodels.MovimientosViewModel
+import mx.finanzasmart.app.notificaciones.ui.PantallaNotificaciones
+import mx.finanzasmart.app.notificaciones.viewmodels.NotificacionesViewModel
+import mx.finanzasmart.app.perfil.ui.PantallaPerfil
+import mx.finanzasmart.app.perfil.viewmodels.PerfilViewModel
+import mx.finanzasmart.app.presupuestos.ui.PantallaPresupuestos
+import mx.finanzasmart.app.presupuestos.viewmodels.PresupuestosViewModel
+
+private enum class Seccion(val ruta: String, val titulo: String, val icono: ImageVector) {
+    MOVIMIENTOS("movimientos", "Movimientos", Icons.AutoMirrored.Filled.ReceiptLong),
+    PRESUPUESTOS("presupuestos", "Presupuestos", Icons.Filled.Savings),
+    METAS("metas", "Metas", Icons.Filled.Flag),
+    ANALISIS("analisis", "Análisis", Icons.Filled.Insights),
+    FAMILIA("familia", "Familia", Icons.Filled.Groups),
+}
+
+/** Raíz de la app: decide entre el flujo de autenticación y la app principal. */
+@Composable
+fun Aplicacion(c: Contenedor, invitacion: MutableStateFlow<String?>) {
+    val estado by c.gestorSesion.estado.collectAsState()
+    val alcance = rememberCoroutineScope()
+    LaunchedEffect(Unit) { c.gestorSesion.iniciar() }
+
+    when (val e = estado) {
+        EstadoSesion.Cargando -> Cargando()
+        is EstadoSesion.SinConexion -> PantallaError(e.mensaje) { alcance.launch { c.gestorSesion.iniciar() } }
+        EstadoSesion.SinSesion -> FlujoAutenticacion(c)
+        is EstadoSesion.Activa -> AppPrincipal(c, e, invitacion)
+    }
+}
+
+@Composable
+private fun FlujoAutenticacion(c: Contenedor) {
+    val nav = rememberNavController()
+    val vm: AutenticacionViewModel = viewModel { AutenticacionViewModel(c.autenticacion, c.gestorSesion) }
+    LaunchedEffect(vm.correoPorVerificar) {
+        if (vm.correoPorVerificar != null && nav.currentDestination?.route != "verificar") nav.navigate("verificar")
+    }
+    NavHost(nav, startDestination = "login") {
+        composable("login") { PantallaLogin(vm, alIrARegistro = { nav.navigate("registro") }, alIrAVerificar = { nav.navigate("verificar") }) }
+        composable("registro") { PantallaRegistro(vm, alVolver = { nav.popBackStack() }) }
+        composable("verificar") { PantallaVerificar(vm, alVolver = { nav.popBackStack() }) }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppPrincipal(c: Contenedor, sesion: EstadoSesion.Activa, invitacion: MutableStateFlow<String?>) {
+    val nav = rememberNavController()
+    val alcance = rememberCoroutineScope()
+    val espacio = sesion.espacio
+    val puedeEditar = !espacio.esFamiliar || espacio.rol != "LECTOR"
+    val entrada by nav.currentBackStackEntryAsState()
+    val rutaActual = entrada?.destination?.route
+    val tokenInvitacion by invitacion.collectAsState()
+
+    LaunchedEffect(tokenInvitacion) {
+        tokenInvitacion?.let {
+            nav.navigate("invitacion/$it")
+            invitacion.value = null
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { SelectorEspacio(sesion) { id -> alcance.launch { c.gestorSesion.cambiarEspacio(id) } } },
+                actions = {
+                    IconButton(onClick = { nav.navigate("notificaciones") }) { Icon(Icons.Filled.Notifications, "Notificaciones") }
+                    IconButton(onClick = { nav.navigate("perfil") }) { Icon(Icons.Filled.Person, "Perfil") }
+                },
+            )
+        },
+        bottomBar = {
+            NavigationBar {
+                Seccion.entries.forEach { s ->
+                    NavigationBarItem(
+                        selected = rutaActual == s.ruta,
+                        onClick = {
+                            nav.navigate(s.ruta) {
+                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        icon = { Icon(s.icono, null) },
+                        label = { Text(s.titulo) },
+                    )
+                }
+            }
+        },
+    ) { relleno ->
+        NavHost(nav, startDestination = Seccion.MOVIMIENTOS.ruta, modifier = Modifier.padding(relleno)) {
+            // Los ViewModels se crean por espacio: al cambiar de espacio se recargan los datos.
+            composable(Seccion.MOVIMIENTOS.ruta) {
+                val vm = viewModel(key = "mov-${espacio.id}") { MovimientosViewModel(c.movimientos, espacio.id) }
+                PantallaMovimientos(vm, puedeEditar)
+            }
+            composable(Seccion.PRESUPUESTOS.ruta) {
+                val vm = viewModel(key = "pre-${espacio.id}") { PresupuestosViewModel(c.presupuestos, c.movimientos, espacio.id) }
+                PantallaPresupuestos(vm, puedeEditar && espacio.rol != "EDITOR", espacio.moneda)
+            }
+            composable(Seccion.METAS.ruta) {
+                val vm = viewModel(key = "met-${espacio.id}") { MetasViewModel(c.metas, espacio.id) }
+                PantallaMetas(vm, puedeEditar)
+            }
+            composable(Seccion.ANALISIS.ruta) {
+                val vm = viewModel(key = "ana-${espacio.id}") { AnalisisViewModel(c.analisis, espacio.id) }
+                val consejos = viewModel(key = "con-${espacio.id}") { ConsejosViewModel(c.consejos, espacio.id) }
+                PantallaAnalisis(vm, consejos, espacio.moneda)
+            }
+            composable(Seccion.FAMILIA.ruta) {
+                val familiar = if (espacio.esFamiliar) espacio else sesion.contexto.espacios.firstOrNull { it.esFamiliar }
+                val vm = viewModel(key = "fam-${familiar?.familiaId}") { FamiliaViewModel(c.familia, c.gestorSesion, familiar?.familiaId) }
+                PantallaFamilia(vm, familiar ?: espacio)
+            }
+            composable("notificaciones") {
+                val vm = viewModel { NotificacionesViewModel(c.notificaciones) }
+                PantallaNotificaciones(vm)
+            }
+            composable("perfil") {
+                val vm = viewModel { PerfilViewModel(c.perfil, c.gestorSesion) }
+                PantallaPerfil(vm)
+            }
+            composable("invitacion/{token}") { e ->
+                val token = e.arguments?.getString("token").orEmpty()
+                val vm = viewModel(key = "inv-$token") { InvitacionViewModel(c.familia, c.gestorSesion, token) }
+                PantallaInvitacion(vm) { nav.popBackStack() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SelectorEspacio(sesion: EstadoSesion.Activa, alElegir: (String) -> Unit) {
+    var abierto by remember { mutableStateOf(false) }
+    TextButton(onClick = { abierto = true }) {
+        Text(sesion.espacio.nombre)
+        Icon(Icons.Filled.ArrowDropDown, "Cambiar espacio")
+    }
+    DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
+        sesion.contexto.espacios.forEach { e ->
+            DropdownMenuItem(
+                text = { Text(if (e.esFamiliar) "${e.nombre} (familia)" else "Personal") },
+                onClick = { abierto = false; alElegir(e.id) },
+            )
+        }
+    }
+}
