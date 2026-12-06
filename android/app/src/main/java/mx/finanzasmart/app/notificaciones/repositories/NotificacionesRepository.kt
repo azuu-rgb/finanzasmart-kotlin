@@ -10,5 +10,5 @@ import mx.finanzasmart.app.notificaciones.entities.Notificaciones
 class NotificacionesRepository(private val api: HttpClient) {
     suspend fun listar(): Notificaciones = api.get("notificaciones").leer()
 
-    suspend fun marcarLeida(id: String) = api.patch("notificaciones/$id/leida").exigirExito()
+    suspend fun marcarLeida(id: String): Unit = api.patch("notificaciones/$id/leida").exigirExito()
 }

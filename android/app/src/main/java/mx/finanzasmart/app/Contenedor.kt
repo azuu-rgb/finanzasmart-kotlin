@@ -1,6 +1,7 @@
 package mx.finanzasmart.app
 
 import android.content.Context
+import io.ktor.client.HttpClient
 import mx.finanzasmart.app.analisis.repositories.AnalisisRepository
 import mx.finanzasmart.app.autenticacion.repositories.AutenticacionRepository
 import mx.finanzasmart.app.compartido.red.crearClienteApi
@@ -16,18 +17,18 @@ import mx.finanzasmart.app.presupuestos.repositories.PresupuestosRepository
 
 /** Inyección de dependencias manual: una sola instancia de cada repositorio por proceso. */
 class Contenedor(context: Context) {
-    val almacen = AlmacenSesion(context)
+    val almacen: AlmacenSesion = AlmacenSesion(context)
 
-    private val api = crearClienteApi(BuildConfig.API_URL, almacen) { gestorSesion.cerrarLocal() }
+    private val api: HttpClient = crearClienteApi(BuildConfig.API_URL, almacen) { gestorSesion.cerrarLocal() }
 
-    val autenticacion = AutenticacionRepository(api, almacen)
-    val gestorSesion = GestorSesion(autenticacion, almacen)
-    val movimientos = MovimientosRepository(api)
-    val presupuestos = PresupuestosRepository(api)
-    val metas = MetasRepository(api)
-    val familia = FamiliaRepository(api)
-    val notificaciones = NotificacionesRepository(api)
-    val analisis = AnalisisRepository(api)
-    val consejos = ConsejosRepository(api)
-    val perfil = PerfilRepository(api)
+    val autenticacion: AutenticacionRepository = AutenticacionRepository(api, almacen)
+    val gestorSesion: GestorSesion = GestorSesion(autenticacion, almacen)
+    val movimientos: MovimientosRepository = MovimientosRepository(api)
+    val presupuestos: PresupuestosRepository = PresupuestosRepository(api)
+    val metas: MetasRepository = MetasRepository(api)
+    val familia: FamiliaRepository = FamiliaRepository(api)
+    val notificaciones: NotificacionesRepository = NotificacionesRepository(api)
+    val analisis: AnalisisRepository = AnalisisRepository(api)
+    val consejos: ConsejosRepository = ConsejosRepository(api)
+    val perfil: PerfilRepository = PerfilRepository(api)
 }

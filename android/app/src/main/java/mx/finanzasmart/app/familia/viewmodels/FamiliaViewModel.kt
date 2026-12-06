@@ -51,27 +51,27 @@ class FamiliaViewModel(
         }
     }
 
-    fun crear(nombre: String) = ejecutar {
+    fun crear(nombre: String): Unit = ejecutar {
         if (nombre.isBlank()) throw IllegalArgumentException("Escribe el nombre de la familia.")
         val f = repositorio.crear(nombre.trim())
         sesion.recargar()
         "Se creó la familia «${f.nombre}». Cámbiate a su espacio desde el menú superior."
     }
 
-    fun unirse(codigo: String) = ejecutar {
+    fun unirse(codigo: String): Unit = ejecutar {
         if (codigo.isBlank()) throw IllegalArgumentException("Escribe el código de la familia.")
         val u = repositorio.unirse(codigo.trim())
         sesion.recargar()
         if (u.yaEraMiembro) "Ya eras parte de «${u.familia}»." else "Te uniste a «${u.familia}» como ${u.rol.lowercase()}."
     }
 
-    fun invitar(correo: String, rol: String) = ejecutar {
+    fun invitar(correo: String, rol: String): Unit = ejecutar {
         val i = repositorio.invitar(familiaId!!, correo.trim().lowercase(), rol)
         recargar()
         if (i.correoEnviado) "Invitación enviada a ${i.correo}." else "Invitación creada, pero no se pudo enviar el correo."
     }
 
-    fun cancelar(invitacionId: String) = ejecutar {
+    fun cancelar(invitacionId: String): Unit = ejecutar {
         repositorio.cancelarInvitacion(familiaId!!, invitacionId)
         recargar()
         "Invitación cancelada."
