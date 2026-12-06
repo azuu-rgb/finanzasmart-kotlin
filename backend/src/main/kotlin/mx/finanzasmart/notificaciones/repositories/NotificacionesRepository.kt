@@ -1,0 +1,83 @@
+package mx.finanzasmart.notificaciones.repositories
+
+import mx.finanzasmart.compartido.basedatos.BaseDatos
+import mx.finanzasmart.compartido.basedatos.Db
+import mx.finanzasmart.notificaciones.entities.Notificacion
+import mx.finanzasmart.notificaciones.entities.PresupuestoAfectado
+
+class NotificacionesRepository(private val bd: BaseDatos) {
+
+    fun presupuestosAfectados(db: Db, espacioId: String, categoriaId: String, fechaOperacion: String) = db.consultar(
+        """SELECT v.presupuesto_id, c.nombre AS categoria_nombre, p.umbral_alerta_pct, v.gastado, v.porcentaje_consumo
+             FROM v_consumo_presupuesto v
+             JOIN presupuesto p ON p.id = v.presupuesto_id
+             JOIN categoria c ON c.id = p.categoria_id
+            WHERE p.espacio_id = $1 AND p.activo
+              AND v.periodo_inicio = date_trunc('month', $3::date)::date
+              AND (p.categoria_id = $2::uuid
+                   OR p.categoria_id = (SELECT categoria_padre_id FROM categoria WHERE id = $2::uuid))""",
+        espacioId, categoriaId, fechaOperacion,
+    ).map {
+        PresupuestoAfectado(
+            it.texto("presupuesto_id"), it.texto("categoria_nombre"), it.entero("umbral_alerta_pct"),
+            it.numero("gastado"), it.numero("porcentaje_consumo"),
+        )
+    }
+
+    /** Devuelve el id de la alerta, o null si ese nivel ya se había alertado (sin duplicados). */
+    fun crearAlerta(db: Db, presupuestoId: String, nivel: String, porcentaje: Double, gastado: Double): String? = db.una(
+        """INSERT INTO alerta_presupuesto (presupuesto_id, nivel, porcentaje_consumo, gasto_acumulado)
+           VALUES ($1, $2, $3, $4)
+           ON CONFLICT (presupuesto_id, nivel) DO NOTHING
+           RETURNING id""",
+        presupuestoId, nivel, porcentaje, gastado,
+    )?.texto("id")
+
+    fun destinatarios(db: Db, espacioId: String): List<String> = db.consultar(
+        """SELECT e.usuario_id AS id
+             FROM espacio_financiero e
+             JOIN usuario u ON u.id = e.usuario_id AND u.eliminado_en IS NULL
+            WHERE e.id = $1 AND e.tipo = 'PERSONAL'
+           UNION
+           SELECT m.usuario_id AS id
+             FROM espacio_financiero e
+             JOIN miembro_familia m ON m.familia_id = e.familia_id AND m.estado = 'ACTIVO'
+             JOIN usuario u ON u.id = m.usuario_id AND u.eliminado_en IS NULL
+            WHERE e.id = $1 AND e.tipo = 'FAMILIAR'""",
+        espacioId,
+    ).map { it.texto("id") }
+
+    fun crearNotificacion(db: Db, usuarioId: String, titulo: String, mensaje: String, entidadTipo: String, entidadId: String) {
+        db.ejecutar(
+            """INSERT INTO notificacion (usuario_id, tipo, titulo, mensaje, entidad_tipo, entidad_id)
+               VALUES ($1, 'ALERTA_PRESUPUESTO', $2, $3, $4, $5)""",
+            usuarioId, titulo, mensaje, entidadTipo, entidadId,
+        )
+    }
+
+    suspend fun listar(usuarioId: String): List<Notificacion> = bd.consultar(
+        """SELECT id, tipo, titulo, mensaje, entidad_tipo, entidad_id,
+                  to_char(creada_en AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS creada_en,
+                  (leida_en IS NOT NULL) AS leida
+             FROM notificacion
+            WHERE usuario_id = $1
+            ORDER BY creada_en DESC, id DESC
+            LIMIT 50""",
+        usuarioId,
+    ).map {
+        Notificacion(
+            it.texto("id"), it.texto("tipo"), it.texto("titulo"), it.texto("mensaje"), it.textoONulo("entidad_tipo"),
+            it.textoONulo("entidad_id"), it.texto("creada_en"), it.booleano("leida"),
+        )
+    }
+
+    suspend fun noLeidas(usuarioId: String): Int =
+        bd.una("SELECT count(*)::int AS total FROM notificacion WHERE usuario_id = $1 AND leida_en IS NULL", usuarioId)!!.entero("total")
+
+    suspend fun pertenece(usuarioId: String, id: String): Boolean =
+        bd.una("SELECT 1 FROM notificacion WHERE id = $1 AND usuario_id = $2", id, usuarioId) != null
+
+    suspend fun marcarLeida(usuarioId: String, id: String) {
+        bd.ejecutar("UPDATE notificacion SET leida_en = now() WHERE id = $1 AND usuario_id = $2 AND leida_en IS NULL", id, usuarioId)
+    }
+}
