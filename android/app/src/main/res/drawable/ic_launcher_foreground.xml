@@ -1,6 +1,10 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M36,70h8v-16h-8zM50,70h8v-26h-8zM64,70h8v-36h-8z" />
+    <!-- Cuadro dorado redondeado, como el logo "FS" del sitio web -->
+    <path android:fillColor="#B98A3E"
+        android:pathData="M42,32h24a10,10 0,0 1,10 10v24a10,10 0,0 1,-10 10h-24a10,10 0,0 1,-10 -10v-24a10,10 0,0 1,10 -10z" />
+    <!-- Barras de crecimiento en color tinta -->
+    <path android:fillColor="#12262A"
+        android:pathData="M41,66h6v-10h-6zM51,66h6v-16h-6zM61,66h6v-22h-6z" />
 </vector>

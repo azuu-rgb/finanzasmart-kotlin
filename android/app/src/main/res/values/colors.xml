@@ -1,3 +1,6 @@
 <resources>
-    <color name="ic_launcher_background">#0F766E</color>
+    <!-- Paleta del sitio web de FinanzaSmart -->
+    <color name="ic_launcher_background">#12262A</color>
+    <color name="tinta">#12262A</color>
+    <color name="oro">#B98A3E</color>
 </resources>

@@ -1,3 +1,7 @@
 <resources>
-    <style name="Theme.FinanzaSmart" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Fondo oscuro mientras arranca Compose, para que no se vea un destello blanco. -->
+    <style name="Theme.FinanzaSmart" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/tinta</item>
+        <item name="android:colorAccent">@color/oro</item>
+    </style>
 </resources>
