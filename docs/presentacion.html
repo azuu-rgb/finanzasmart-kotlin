@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinanzaSmart · Presentación</title>
+<style>
+/* Paleta de la app (android/.../compartido/ui/Tema.kt) */
+:root{
+  --tinta:#12262A; --tinta-clara:#234044; --tinta-media:#314649; --tinta-3:#2B5257;
+  --oro:#B98A3E; --oro-claro:#C9A05A; --oro-texto:#8A5A12; --oro-suave:#F1E6D0; --oro-fondo:#FBF6EC;
+  --menta:#8FC4BF;
+  --texto2:#3A4A4D; --muted:#5B6B6E; --linea:#CFD6D7; --linea-suave:#DFE5E5; --gris:#E6EAEA; --fondo:#F4F6F6;
+  --ingreso:#1F7A4D; --ingreso-fondo:#E8F5EE; --ingreso-texto:#14573A;
+  --gasto:#B3261E; --gasto-fondo:#FDECEA; --gasto-texto:#7A1B15;
+  --degradado-tinta:linear-gradient(135deg,var(--tinta),var(--tinta-clara) 55%,var(--tinta-3));
+  --degradado-oro:linear-gradient(135deg,var(--oro-claro),var(--oro));
+  --ease:cubic-bezier(.22,1,.36,1);
+  --mono:"Cascadia Code","JetBrains Mono",Consolas,monospace;
+  --k:1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;
+  font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,sans-serif;color:var(--tinta);-webkit-font-smoothing:antialiased}
+.escenario{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;background:#000;
+  transform:translate(-50%,-50%) scale(var(--k))}
+h1,h2,h3,p{margin:0}
+
+/* ================= Diapositivas y transiciones ================= */
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;padding:80px 120px 112px;overflow:hidden;
+  opacity:0;visibility:hidden;transform:translateX(80px) scale(.97);filter:blur(10px);
+  transition:opacity .8s var(--ease),transform 1.1s var(--ease),filter .9s var(--ease),visibility 0s linear 1.1s}
+.slide.previa{transform:translateX(-80px) scale(.97)}
+.slide.activa{opacity:1;visibility:visible;transform:none;filter:blur(0);
+  transition:opacity .8s var(--ease) .15s,transform 1.1s var(--ease) .15s,filter .9s var(--ease) .15s,visibility 0s}
+.slide>*{position:relative;z-index:1}
+.clara{background:var(--fondo)}
+.oscura{background:var(--degradado-tinta);color:#fff}
+.negra{background:#000}
+
+/* Portada: entra desde la pantalla negra con un círculo que se abre */
+#portada{clip-path:circle(0% at 50% 50%);transform:none;filter:none;
+  transition:clip-path 1.6s cubic-bezier(.65,0,.35,1),opacity .8s var(--ease),visibility 0s linear 1.6s}
+#portada.activa{clip-path:circle(75% at 50% 50%);transition:clip-path 1.6s cubic-bezier(.65,0,.35,1),opacity .4s,visibility 0s}
+#portada.previa{clip-path:circle(75% at 50% 50%);opacity:0;filter:blur(10px);transform:translateX(-80px) scale(.97);
+  transition:opacity .8s var(--ease),transform 1.1s var(--ease),filter .9s var(--ease),visibility 0s linear 1.1s}
+
+/* Aparición escalonada de los elementos */
+.r{opacity:0;transform:translateY(34px);filter:blur(6px);
+  transition:opacity .8s var(--ease),transform 1s var(--ease),filter .8s var(--ease)}
+.r.izq{transform:translateX(-50px)} .r.der{transform:translateX(50px)} .r.zoom{transform:scale(.9)}
+.slide.activa .r{opacity:1;transform:none;filter:blur(0);transition-delay:calc(var(--i,0) * 90ms + 300ms)}
+#portada.activa .r{transition-delay:calc(var(--i,0) * 110ms + 900ms)}
+
+/* Brillos de fondo que se mueven despacio */
+.clara::before,.clara::after{content:"";position:absolute;border-radius:50%;pointer-events:none;z-index:0}
+.clara::before{width:1000px;height:1000px;right:-380px;top:-420px;background:radial-gradient(circle,rgba(201,160,90,.17),transparent 62%);animation:deriva1 22s ease-in-out infinite alternate}
+.clara::after{width:900px;height:900px;left:-380px;bottom:-460px;background:radial-gradient(circle,rgba(143,196,191,.2),transparent 62%);animation:deriva2 26s ease-in-out infinite alternate}
+.mancha,.rejilla{position:absolute;z-index:0;pointer-events:none}
+.mancha{border-radius:50%;filter:blur(90px);opacity:.55}
+.mancha.oro{width:640px;height:640px;background:rgba(185,138,62,.45);right:-140px;top:-180px;animation:deriva1 18s ease-in-out infinite alternate}
+.mancha.menta{width:580px;height:580px;background:rgba(143,196,191,.28);left:-180px;bottom:-220px;animation:deriva2 22s ease-in-out infinite alternate}
+.rejilla{inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:80px 80px;mask-image:radial-gradient(ellipse at 40% 50%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 40% 50%,#000 20%,transparent 75%)}
+@keyframes deriva1{to{transform:translate(-180px,140px) scale(1.15)}}
+@keyframes deriva2{to{transform:translate(200px,-100px) scale(1.1)}}
+
+/* ================= Tipografía y componentes ================= */
+.cabeza{flex:none}
+.etiqueta{font-size:19px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;color:var(--oro-texto)}
+.oscura .etiqueta{color:var(--oro-claro)}
+h2{font-size:62px;line-height:1.08;font-weight:800;letter-spacing:-1.5px;margin-top:14px}
+.brillo,h2 em{font-style:normal;background:linear-gradient(100deg,var(--oro) 0%,var(--oro-claro) 30%,#E9CF96 50%,var(--oro-claro) 70%,var(--oro) 100%);
+  background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 7s ease-in-out infinite}
+@keyframes brillo{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.cuerpo{flex:1;min-height:0;margin-top:40px;display:grid;gap:24px}
+
+.logo{display:flex;align-items:center;gap:18px}
+.logo .marca{width:var(--t,64px);height:var(--t,64px);border-radius:calc(var(--t,64px)*.27);background:var(--degradado-oro);
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:calc(var(--t,64px)*.42);box-shadow:0 10px 30px rgba(185,138,62,.35)}
+.logo .nombre{font-weight:800;font-size:calc(var(--t,64px)*.5);letter-spacing:-.5px}
+.tarjeta{background:#fff;border:1px solid var(--linea-suave);border-radius:26px;padding:30px 32px;
+  box-shadow:0 1px 2px rgba(18,38,42,.04),0 14px 36px rgba(18,38,42,.07)}
+.vidrio{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:26px;backdrop-filter:blur(6px)}
+.icono{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;background:var(--oro-fondo);color:var(--oro-texto);flex:none}
+.icono svg{width:32px;height:32px}
+svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-size:17px;font-weight:700;white-space:nowrap}
+.chip.ok{background:var(--ingreso-fondo);color:var(--ingreso-texto)}
+.chip.aviso{background:var(--oro-suave);color:#6B4410}
+.chip.mal{background:var(--gasto-fondo);color:var(--gasto-texto)}
+.chip.neutro{background:var(--fondo);color:var(--texto2);border:1px solid var(--linea-suave)}
+.barra{height:14px;border-radius:999px;background:var(--gris);overflow:hidden}
+.barra i{display:block;height:100%;width:0;border-radius:999px;transition:width 1.6s var(--ease)}
+.slide.activa .barra i{width:var(--p);transition-delay:calc(var(--i,0) * 250ms + 1000ms)}
+.flotar{animation:flotar 6s ease-in-out infinite}
+@keyframes flotar{50%{transform:translateY(-14px)}}
+
+/* Punto que viaja por una línea (el motivo de la diapositiva de la nube) */
+@keyframes viajeX{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 12px);opacity:0}}
+@keyframes viajeY{0%{top:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:calc(100% - 14px);opacity:0}}
+
+/* ================= Interfaz del presentador ================= */
+.ui{position:absolute;z-index:20;pointer-events:none;transition:color .6s var(--ease),opacity .6s}
+.progreso{left:0;right:0;bottom:0;height:6px;background:rgba(18,38,42,.08)}
+.progreso i{display:block;height:100%;width:0;background:var(--degradado-oro);transition:width 1s var(--ease)}
+.contador{right:60px;bottom:38px;font-size:20px;font-weight:700;letter-spacing:2px;color:var(--muted)}
+.marca-pie{left:60px;bottom:32px}
+.marca-pie .logo{--t:34px;gap:10px}.marca-pie .nombre{font-size:20px}
+.escenario.en-oscura .contador{color:rgba(255,255,255,.6)}
+.escenario.en-oscura .marca-pie .nombre{color:#fff}
+.escenario.en-oscura .progreso{background:rgba(255,255,255,.1)}
+.escenario.sin-pie .marca-pie{opacity:0}
+.escenario.en-negra .ui{opacity:0}
+.reloj{right:60px;top:40px;font-size:22px;font-weight:800;padding:10px 18px;border-radius:999px;
+  background:rgba(18,38,42,.08);color:var(--tinta);opacity:0;font-variant-numeric:tabular-nums}
+.reloj.visible{opacity:1}.reloj.tarde{background:var(--oro-suave);color:#6B4410}.reloj.fuera{background:var(--gasto);color:#fff}
+.escenario.en-oscura .reloj{background:rgba(255,255,255,.12);color:#fff}
+.notas{position:fixed;left:24px;right:24px;bottom:24px;z-index:50;background:rgba(10,23,25,.95);color:#E6EEEF;
+  border:1px solid rgba(201,160,90,.4);border-radius:18px;padding:18px 24px;font-size:17px;line-height:1.5;
+  transform:translateY(140%);transition:transform .5s var(--ease);max-width:980px;margin:auto}
+.notas.visible{transform:none}.notas b{color:var(--oro-claro)}
+.ayuda{position:fixed;left:0;right:0;bottom:22px;z-index:40;text-align:center;color:rgba(255,255,255,.32);font:14px/1.4 system-ui;transition:opacity 1.2s}
+
+/* ================= 1. Portada ================= */
+#portada{display:grid;grid-template-columns:1fr 560px;align-items:center;gap:40px;padding:0 160px}
+#portada h1{font-size:132px;line-height:1;font-weight:800;letter-spacing:-4px;margin-top:40px}
+#portada h1 span{display:inline-block}
+#portada .lema{font-size:38px;color:#D7E1E2;margin-top:26px;font-weight:500;line-height:1.35}
+#portada .lema b{font-weight:700}
+.equipo{display:flex;gap:18px;margin-top:64px}
+.persona{display:flex;align-items:center;gap:14px;padding:14px 26px 14px 14px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.avatar{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;color:var(--tinta)}
+.persona span{font-size:21px;font-weight:700}.persona small{display:block;color:#9FB2B5;font-size:15px;margin-top:2px}
+.materia{margin-top:30px;font-size:19px;color:#9FB2B5;letter-spacing:1.5px}
+.a-az{background:var(--menta)}.a-mi{background:var(--oro-claro)}
+.zona-cel{position:relative;height:860px;display:grid;place-items:center}
+.halo{position:absolute;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(201,160,90,.35),transparent 65%);animation:latido 5s ease-in-out infinite}
+@keyframes latido{50%{transform:scale(1.12);opacity:.7}}
+.celular{width:400px;height:820px;border-radius:58px;background:#0b1618;padding:13px;position:relative;
+  box-shadow:0 50px 90px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.06),inset 0 0 0 2px #22363a;animation:flotarCel 6s ease-in-out infinite}
+@keyframes flotarCel{50%{transform:translateY(-16px) rotate(-.6deg)}}
+.pantalla{width:100%;height:100%;border-radius:46px;overflow:hidden;background:var(--fondo);position:relative;color:var(--tinta)}
+.pantalla .cab{background:var(--degradado-tinta);color:#fff;padding:52px 24px 86px}
+.pantalla .cab .fila{display:flex;justify-content:space-between;align-items:center}
+.pantalla .cab small{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--oro-claro)}
+.pantalla .cab h4{margin:6px 0 0;font-size:25px;font-weight:800}
+.campana{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.1);display:grid;place-items:center}
+.saldo{margin:-64px 18px 0;border-radius:24px;padding:20px 22px;background:var(--degradado-oro);color:var(--tinta);box-shadow:0 14px 30px rgba(185,138,62,.35)}
+.saldo small{font-size:11px;letter-spacing:2px;font-weight:800;opacity:.75}
+.saldo b{display:block;font-size:34px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.saldo .mini{display:flex;gap:18px;margin-top:10px;font-size:13px;font-weight:700}
+.filtros{display:flex;gap:8px;padding:18px 18px 6px}
+.filtros span{font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid var(--linea-suave);color:var(--muted)}
+.filtros span.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.movs{padding:6px 18px}
+.mov{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 14px;margin-top:9px;border:1px solid var(--linea-suave);
+  opacity:0;transform:translateX(26px);transition:all .7s var(--ease)}
+.slide.activa .mov{opacity:1;transform:none;transition-delay:calc(var(--i)*130ms + 1700ms)}
+.mov .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px}
+.mov .tx{flex:1;font-size:14px;font-weight:700}.mov .tx small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
+.mov .m{font-weight:800;font-size:15px}
+.navinf{position:absolute;left:0;right:0;bottom:0;height:74px;background:#fff;border-top:1px solid var(--linea-suave);display:flex;justify-content:space-around;align-items:center;padding-bottom:6px}
+.navinf i{width:22px;height:22px;border-radius:7px;background:var(--gris)}.navinf i.on{background:var(--oro)}
+.fab{position:absolute;right:20px;bottom:92px;width:58px;height:58px;border-radius:18px;background:var(--degradado-oro);display:grid;place-items:center;color:var(--tinta);font-size:32px;font-weight:600;box-shadow:0 10px 24px rgba(185,138,62,.45)}
+.flotante{position:absolute;z-index:3;background:#fff;color:var(--tinta);border-radius:20px;padding:16px 20px;box-shadow:0 24px 50px rgba(0,0,0,.35);
+  font-size:16px;font-weight:700;display:flex;gap:14px;align-items:center;width:270px}
+.flotante small{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:3px}
+.flotante .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;flex:none}
+.flotante .barra{height:8px;margin-top:8px}
+.f1{left:-205px;top:96px;animation:flotar 7s ease-in-out infinite}
+.f2{right:-150px;bottom:190px;width:250px;animation:flotar 8s ease-in-out infinite reverse}
+
+/* ================= 2. Problema ================= */
+#problema .cuerpo{grid-template-columns:1fr 860px}
+.dolores{display:grid;grid-template-rows:repeat(3,1fr);gap:22px}
+.dolor{display:flex;gap:28px;align-items:center;padding:30px 36px}
+.dolor .icono{width:80px;height:80px;border-radius:22px}.dolor .icono svg{width:40px;height:40px}
+.dolor h3{font-size:34px;font-weight:800}.dolor p{font-size:24px;color:var(--muted);margin-top:8px;line-height:1.4}
+.caos{position:relative;border-radius:30px;background:linear-gradient(160deg,#fff,var(--oro-fondo));border:1px solid var(--linea-suave);overflow:hidden;
+  box-shadow:0 14px 36px rgba(18,38,42,.07)}
+.caos .p{position:absolute;left:var(--x);top:var(--y);padding:14px 24px;border-radius:999px;font-size:23px;font-weight:700;background:#fff;
+  border:1px solid var(--linea);box-shadow:0 8px 20px rgba(18,38,42,.08);animation:vagar var(--d,7s) ease-in-out infinite alternate;animation-delay:var(--a,0s);white-space:nowrap}
+.caos .p.g{color:var(--gasto-texto);background:var(--gasto-fondo);border-color:#F6CFCB}
+.caos .p.t{color:#fff;background:var(--tinta);border-color:var(--tinta)}
+@keyframes vagar{0%{transform:translate(0,0) rotate(-2deg)}100%{transform:translate(var(--mx,30px),var(--my,-24px)) rotate(2deg)}}
+.caos .pregunta{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:260px;font-weight:800;color:var(--oro);opacity:.13;animation:latido 4s ease-in-out infinite}
+
+/* ================= 3. Solución ================= */
+#solucion .cuerpo{grid-template-columns:1fr 590px}
+.funciones{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:22px}
+.funcion{display:flex;flex-direction:column;padding:30px 30px 28px}
+.funcion h3{font-size:29px;font-weight:800;margin-top:22px}.funcion p{font-size:21px;color:var(--muted);margin-top:10px;line-height:1.4}
+.funcion .chip{margin-top:auto;align-self:flex-start}
+.funcion.ia{background:var(--degradado-tinta);color:#fff;border:none}.funcion.ia p{color:#B9C7C9}
+.funcion.ia .icono{background:rgba(201,160,90,.18);color:var(--oro-claro)}.funcion.ia .chip{background:rgba(201,160,90,.2);color:var(--oro-claro)}
+.presupuestos{display:flex;flex-direction:column;justify-content:space-between;padding:34px 38px}
+.presupuestos h3{font-size:29px;font-weight:800;margin-top:8px}
+.pres .fila{display:flex;justify-content:space-between;align-items:center;font-size:23px;font-weight:700}
+.pres .barra{margin-top:14px;height:16px}
+.pres .monto{font-size:18px;color:var(--muted);margin-top:8px}
+.aviso-push{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:18px;background:var(--tinta);color:#fff;font-size:18px;font-weight:600;
+  opacity:0;transform:translateY(20px) scale(.96);transition:all .7s cubic-bezier(.34,1.56,.64,1)}
+.slide.activa .aviso-push{opacity:1;transform:none;transition-delay:2.8s}
+.aviso-push .ic{width:42px;height:42px;border-radius:12px;background:var(--gasto);display:grid;place-items:center;flex:none}
+.aviso-push small{display:block;color:#9FB2B5;font-size:14px;font-weight:500;margin-top:2px}
+
+/* ================= 4. Arquitectura ================= */
+#arquitectura .cuerpo{grid-template-columns:610px 1fr}
+.arbol{font-family:var(--mono);font-size:25px;line-height:1.65;padding:36px 42px;background:var(--degradado-tinta);color:#D7E1E2;border:none;
+  display:flex;flex-direction:column;justify-content:center}
+.arbol .raiz{color:var(--oro-claro);font-weight:700}
+.arbol div{white-space:pre;opacity:0;transform:translateX(-14px);transition:all .5s var(--ease)}
+.slide.activa .arbol div{opacity:1;transform:none;transition-delay:calc(var(--i)*70ms + 500ms)}
+.arbol .c{color:#7E9598}.arbol .f{color:#fff;font-weight:600}.arbol .x{color:var(--menta)}
+.lado{display:grid;grid-template-rows:1fr auto;gap:22px}
+.capas{position:relative;display:grid;grid-template-rows:repeat(5,1fr);gap:14px;padding-left:58px}
+.capas .riel{position:absolute;left:21px;top:38px;bottom:38px;width:3px;border-radius:3px;background:linear-gradient(var(--oro-claro),rgba(201,160,90,.25))}
+.capas .riel i{position:absolute;left:-5.5px;width:14px;height:14px;border-radius:50%;background:var(--oro);box-shadow:0 0 0 6px rgba(185,138,62,.18);animation:viajeY 3.2s ease-in-out infinite}
+.capa{display:grid;grid-template-columns:240px 1fr auto;align-items:center;gap:24px;padding:0 30px;position:relative}
+.capa::before{content:"";position:absolute;left:-44px;top:50%;width:13px;height:13px;margin-top:-6.5px;border-radius:50%;background:#fff;border:3px solid var(--oro)}
+.capa code{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--oro-texto)}
+.capa span{font-size:23px;color:var(--texto2)}
+.capa em{font-style:normal;font-family:var(--mono);font-size:17px;padding:7px 13px;border-radius:10px;background:var(--fondo);color:var(--muted);border:1px solid var(--linea-suave)}
+.cita{font-size:24px;color:var(--texto2);border-left:5px solid var(--oro);padding:8px 0 8px 24px;line-height:1.45;margin-left:58px}
+
+/* ================= 5. Nube ================= */
+#nube .cuerpo{align-content:center;justify-content:center}
+.diagrama{position:relative;width:1680px;height:690px}
+.diagrama svg.lineas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lineas path{fill:none;stroke:rgba(201,160,90,.55);stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s var(--ease)}
+.slide.activa .lineas path{stroke-dashoffset:0;transition-delay:calc(var(--i)*150ms + 1000ms)}
+.lineas .punto{fill:var(--oro-claro);opacity:0;transition:opacity .6s}
+.slide.activa .lineas .punto{opacity:1;transition-delay:2.4s}
+.lineas .punto.menta{fill:var(--menta)}
+.lineas text{fill:#9FB2B5;font-size:17px;font-weight:700;letter-spacing:1px;opacity:0;transition:opacity .6s}
+.slide.activa .lineas text{opacity:1;transition-delay:2.2s}
+.nodo{position:absolute;padding:22px 26px}
+.nodo small{display:block;font-size:14px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--oro-claro)}
+.nodo b{display:block;font-size:27px;margin-top:6px}
+.nodo span{display:block;font-size:17px;color:#B9C7C9;margin-top:6px;line-height:1.35}
+.nodo.principal{background:linear-gradient(140deg,rgba(201,160,90,.26),rgba(185,138,62,.1));border-color:rgba(201,160,90,.6);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.nodo .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.nodo .tags i{font-style:normal;font-size:14px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(143,196,191,.16);color:var(--menta)}
+.nodo.evento{border-color:rgba(143,196,191,.45)}
+
+/* ================= 6. Extras ================= */
+#extras .cuerpo{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.extra{display:flex;flex-direction:column;padding:28px 26px 24px;position:relative}
+.extra h3{font-size:26px;font-weight:800;margin-top:20px}
+.extra p{font-size:18px;color:var(--muted);margin-top:8px;line-height:1.42}
+.palomita{position:absolute;right:22px;top:26px;width:42px;height:42px;border-radius:50%;background:var(--ingreso);display:grid;place-items:center;transform:scale(0);transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.slide.activa .palomita{transform:scale(1);transition-delay:calc(var(--i)*120ms + 1000ms)}
+.palomita path{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .5s ease}
+.slide.activa .palomita path{stroke-dashoffset:0;transition-delay:calc(var(--i)*120ms + 1300ms)}
+.muestra{flex:1;margin-top:20px;border-radius:18px;background:var(--fondo);border:1px solid var(--linea-suave);padding:18px;display:flex;flex-direction:column;justify-content:center;gap:12px;overflow:hidden}
+.codigo{font-family:var(--mono);font-size:14px;line-height:1.7;background:var(--tinta);color:#D7E1E2;border-radius:14px;padding:16px 16px;white-space:pre}
+.codigo span{display:block;opacity:0;transform:translateX(-10px);transition:all .5s var(--ease)}
+.slide.activa .codigo span{opacity:1;transform:none;transition-delay:calc(var(--i)*160ms + 1400ms)}
+.codigo .k{display:inline;color:var(--menta)}.codigo .s{display:inline;color:var(--oro-claro)}
+.mini-et{font-size:13px;font-weight:800;letter-spacing:2px;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between;gap:10px}
+.tubo{position:relative;height:62px;border-radius:16px;border:2px dashed rgba(185,138,62,.55);background:#fff;overflow:hidden}
+.tubo i{position:absolute;top:16px;left:-56px;width:48px;height:26px;border-radius:8px;background:var(--degradado-oro);animation:mensaje 3.6s linear infinite;animation-delay:var(--d)}
+@keyframes mensaje{to{left:calc(100% + 10px)}}
+.acks{display:grid;gap:8px}
+.acks div{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;background:#fff;border:1px solid var(--linea-suave);border-radius:10px;padding:8px 12px;font-family:var(--mono)}
+.acks div b{color:var(--ingreso)}
+.offline{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--oro-suave);color:#6B4410;font-size:14px;font-weight:700}
+.offline svg{width:20px;height:20px;flex:none;animation:parpadeo 2s ease-in-out infinite}
+@keyframes parpadeo{50%{opacity:.35}}
+.fila-m{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--linea-suave);border-radius:12px;padding:9px 12px;font-size:15px;font-weight:700}
+.fila-m i{font-style:normal;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px}
+.fila-m b{margin-left:auto;font-size:14px}
+.job{display:grid;grid-template-columns:72px 1fr 22px;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--texto2)}
+.job .barra{height:10px}
+.job em{font-style:normal;color:var(--ingreso);font-weight:800;opacity:0;transform:scale(.4);transition:all .4s cubic-bezier(.34,1.56,.64,1)}
+.slide.activa .job em{opacity:1;transform:none;transition-delay:calc(var(--i)*250ms + 2600ms)}
+.lengua{margin-top:6px;border-radius:14px;background:var(--tinta);color:#fff;padding:14px 16px;text-align:center}
+.lengua small{display:block;font-size:12px;letter-spacing:2px;font-weight:800;color:var(--oro-claro)}
+.idioma{display:inline-grid;font-weight:800;font-size:24px;margin-top:4px}
+.idioma span{grid-area:1/1;transition:opacity .5s,transform .5s var(--ease)}
+.idioma span.fuera{opacity:0;transform:translateY(-12px)}
+.burbuja{border-radius:16px 16px 16px 4px;background:var(--tinta);color:#E6EEEF;padding:14px 16px;font-size:15px;line-height:1.5;min-height:150px}
+.burbuja small{display:block;font-size:12px;letter-spacing:2px;font-weight:800;color:var(--oro-claro);margin-bottom:6px}
+.caret{display:inline-block;width:2px;height:17px;background:var(--oro-claro);vertical-align:-3px;margin-left:2px;animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.respuesta{display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateY(10px);transition:all .6s var(--ease)}
+.respuesta.visible{opacity:1;transform:none}
+
+/* Paneles de muestra más grandes para que llenen la tarjeta */
+.muestra{justify-content:space-between;gap:10px;padding:16px}
+.codigo{font-size:15px;line-height:1.72;padding:14px 16px}
+.acks{gap:9px}
+.acks div{font-size:14px;padding:10px 12px;opacity:0;transform:translateX(-12px);transition:all .5s var(--ease)}
+.slide.activa .acks div{opacity:1;transform:none;transition-delay:calc(var(--i)*220ms + 1500ms)}
+.tubo{height:70px}.tubo i{top:20px}
+.fila-m{padding:10px 12px;font-size:16px}
+.job{font-size:15px;grid-template-columns:84px 1fr 22px}
+.lengua{padding:16px}.lengua .idioma{font-size:28px}
+.burbuja{font-size:17px;min-height:220px}
+.respuesta{flex-wrap:wrap;flex-direction:row}
+
+/* ================= 7. Cifras ================= */
+.desglose{display:grid;gap:12px;margin:18px 0}
+.desglose>div{display:grid;grid-template-columns:72px 1fr 34px;align-items:center;gap:12px;font-size:16px;font-weight:700;color:#D7E1E2;font-family:var(--mono)}
+.desglose .barra{height:10px;background:rgba(255,255,255,.1)}
+.desglose .barra i{background:var(--degradado-oro)}
+.desglose em{font-style:normal;text-align:right;color:var(--oro-claro)}
+.desglose.personas>div{grid-template-columns:40px 1fr 34px}
+.desglose .a{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--tinta);font-family:inherit}
+.etiquetas{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.etiquetas i{font-style:normal;font-size:14px;font-weight:700;padding:6px 11px;border-radius:999px;background:rgba(143,196,191,.14);color:var(--menta);
+  opacity:0;transform:scale(.8);transition:all .4s cubic-bezier(.34,1.56,.64,1)}
+.slide.activa .etiquetas i{opacity:1;transform:none;transition-delay:1.2s}
+.etiquetas i:nth-child(2n){transition-delay:1.3s!important}.etiquetas i:nth-child(3n){transition-delay:1.45s!important}
+#cifras .cuerpo{grid-template-rows:1fr auto}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.tile{position:relative;overflow:hidden;padding:36px 36px 34px;display:flex;flex-direction:column;justify-content:space-between}
+.tile b{font-size:150px;line-height:.9;font-weight:800;letter-spacing:-4px;font-variant-numeric:tabular-nums}
+.tile h3{font-size:32px;font-weight:800}
+.tile p{font-size:20px;color:#B9C7C9;margin-top:8px;line-height:1.4}
+.tile .fondo-ic{position:absolute;right:-36px;top:-30px;width:230px;height:230px;color:#fff;opacity:.06;animation:flotar 9s ease-in-out infinite}
+.ci{padding:30px 36px}
+.ci .tit{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:800}
+.ci .tit small{font-size:16px;color:#9FB2B5;font-family:var(--mono);font-weight:600}
+.jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:22px}
+.jobg .fila{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700}
+.jobg .fila span{color:#9FB2B5;font-size:17px;font-family:var(--mono)}
+.jobg .barra{margin-top:12px;height:12px;background:rgba(255,255,255,.1)}
+.jobg .estado{margin-top:10px;font-size:16px;font-weight:700;color:#7FD3A6;opacity:0;transition:opacity .5s}
+.slide.activa .jobg .estado{opacity:1;transition-delay:calc(var(--i)*250ms + 2700ms)}
+
+/* ================= 8. Proceso ================= */
+#proceso .cuerpo{grid-template-columns:1fr 780px}
+.izquierda{display:grid;grid-template-rows:auto 1fr;gap:22px}
+.flujo{display:flex;align-items:center;padding:30px 30px}
+.paso{padding:18px 18px;border-radius:18px;background:var(--fondo);border:1px solid var(--linea-suave);font-weight:800;font-size:21px;text-align:center;min-width:150px}
+.paso small{display:block;font-weight:600;color:var(--muted);font-size:14px;margin-top:4px}
+.paso.main{background:var(--tinta);color:#fff;border-color:var(--tinta)}.paso.main small{color:var(--oro-claro)}
+.flecha{flex:1;height:3px;min-width:30px;position:relative;background:linear-gradient(90deg,rgba(185,138,62,.7) 50%,transparent 50%) 0 0/14px 3px}
+.flecha i{position:absolute;top:-4.5px;width:12px;height:12px;border-radius:50%;background:var(--oro);box-shadow:0 0 0 5px rgba(185,138,62,.18);animation:viajeX 1.8s ease-in-out infinite;animation-delay:var(--d)}
+.metodo{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:22px}
+.metodo .tarjeta{display:flex;flex-direction:column;justify-content:center;padding:28px 30px}
+.metodo b{width:48px;height:48px;border-radius:14px;background:var(--degradado-oro);color:var(--tinta);display:grid;place-items:center;font-size:21px}
+.metodo h3{font-size:26px;font-weight:800;margin-top:16px}.metodo p{font-size:19px;color:var(--muted);margin-top:8px;line-height:1.4}
+.prs{display:flex;flex-direction:column;padding:28px 32px}
+.prs h3{font-size:26px;font-weight:800;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
+.lista-pr{flex:1;display:grid;grid-template-rows:repeat(13,1fr);margin-top:12px}
+.pr{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--linea-suave);font-size:18px;
+  opacity:0;transform:translateX(24px);transition:all .5s var(--ease)}
+.slide.activa .pr{opacity:1;transform:none;transition-delay:calc(var(--i)*60ms + 700ms)}
+.pr:last-child{border:none}
+.pr .n{font-weight:800;color:var(--muted);width:44px;font-variant-numeric:tabular-nums}
+.pr .t{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .a{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--tinta);flex:none}
+.pr .ok{color:var(--ingreso);font-weight:800}
+
+/* ================= 9. Demo ================= */
+#demo .cuerpo{margin-top:0;grid-template-columns:1fr 900px;align-items:stretch}
+.demo-izq{display:flex;flex-direction:column;justify-content:center}
+#demo h2{font-size:124px;letter-spacing:-3.5px;line-height:1;margin-top:26px}
+.gracias{margin-top:40px;font-size:30px;color:#D7E1E2;line-height:1.4}
+.ruta{position:relative;display:grid;grid-template-rows:repeat(8,1fr);gap:12px;padding-left:46px}
+.ruta .riel{position:absolute;left:12px;top:40px;bottom:40px;width:3px;border-radius:3px;background:rgba(201,160,90,.35)}
+.ruta .riel i{position:absolute;left:-5.5px;width:14px;height:14px;border-radius:50%;background:var(--oro-claro);box-shadow:0 0 0 6px rgba(201,160,90,.2);animation:viajeY 5s ease-in-out infinite}
+.parada{display:flex;align-items:center;gap:20px;padding:0 26px;font-size:24px;font-weight:600}
+.parada b{width:46px;height:46px;border-radius:14px;background:var(--degradado-oro);color:var(--tinta);display:grid;place-items:center;font-size:20px;flex:none}
+.parada small{margin-left:auto;font-size:15px;color:var(--menta);font-weight:700;letter-spacing:1.5px;white-space:nowrap}
+.pulso{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--gasto);margin-right:16px;vertical-align:middle;animation:pulso 1.8s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(179,38,30,.6)}70%{box-shadow:0 0 0 18px rgba(179,38,30,0)}100%{box-shadow:0 0 0 0 rgba(179,38,30,0)}}
+
+/* ================= Cortina de transición entre diapositivas ================= */
+.cortina{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.cortina>i{position:absolute;top:-5%;bottom:-5%;left:-12%;right:-12%;transform:translateX(115%) skewX(-12deg)}
+.cortina>i:nth-child(1){background:var(--degradado-oro)}
+.cortina>i:nth-child(2){background:var(--degradado-tinta)}
+.cortina .sello{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;opacity:0}
+.cortina .sello .marca{width:110px;height:110px;border-radius:30px;background:var(--degradado-oro);display:grid;place-items:center;color:#fff;font-weight:800;font-size:46px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.cortina .sello span{color:#fff;font-size:22px;font-weight:700;letter-spacing:5px;text-transform:uppercase}
+.cortina.adelante>i{animation:barridoAdelante 1.15s cubic-bezier(.77,0,.18,1) both}
+.cortina.atras>i{animation:barridoAtras 1.15s cubic-bezier(.77,0,.18,1) both}
+.cortina>i:nth-child(2){animation-delay:.07s!important}
+.cortina.adelante .sello,.cortina.atras .sello{animation:sello 1.15s ease both}
+@keyframes barridoAdelante{0%{transform:translateX(115%) skewX(-12deg)}42%,58%{transform:translateX(0) skewX(-12deg)}100%{transform:translateX(-115%) skewX(-12deg)}}
+@keyframes barridoAtras{0%{transform:translateX(-115%) skewX(-12deg)}42%,58%{transform:translateX(0) skewX(-12deg)}100%{transform:translateX(115%) skewX(-12deg)}}
+@keyframes sello{0%,30%{opacity:0;transform:scale(.7)}48%,56%{opacity:1;transform:scale(1)}72%,100%{opacity:0;transform:scale(1.15)}}
+
+</style>
+</head>
+<body>
+<div class="escenario" id="escenario">
+
+  <!-- 0. PANTALLA NEGRA -->
+  <section class="slide negra" id="negra" data-notas="<b>Pantalla en negro.</b> Esperen a que el profesor indique y presionen → para abrir la portada."></section>
+
+  <!-- 1. PORTADA -->
+  <section class="slide oscura" id="portada" data-notas="<b>0:25 · Portada.</b> Presentarse: nombres y materia. Una frase: “FinanzaSmart ordena las finanzas personales y familiares”.">
+    <div class="mancha oro"></div><div class="mancha menta"></div><div class="rejilla"></div>
+    <div>
+      <div class="logo r" style="--i:0;--t:92px"><div class="marca">FS</div></div>
+      <h1><span class="r" style="--i:1">Finanza</span><span class="r brillo" style="--i:2">Smart</span></h1>
+      <p class="lema r" style="--i:3">Tus finanzas personales y familiares, <b class="brillo">en orden.</b></p>
+      <div class="equipo">
+        <div class="persona r" style="--i:5"><div class="avatar a-az">AR</div><div><span>Azucena Rodríguez Flores</span><small>Backend · App Android</small></div></div>
+        <div class="persona r" style="--i:6"><div class="avatar a-mi">MA</div><div><span>Miguel Ángel Ávila García</span><small>Cloud · Calidad · Extras</small></div></div>
+      </div>
+      <p class="materia r" style="--i:7">PROYECTO INTEGRADOR · DESARROLLO MÓVIL CON ANDROID</p>
+    </div>
+    <div class="zona-cel r zoom" style="--i:2">
+      <div class="halo"></div>
+      <div class="celular">
+        <div class="pantalla">
+          <div class="cab"><div class="fila"><div><small>ESPACIO PERSONAL</small><h4>Movimientos</h4></div>
+            <div class="campana"><svg class="trazo" width="18" height="18" viewBox="0 0 24 24" style="stroke:#fff"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div></div></div>
+          <div class="saldo"><small>SALDO DISPONIBLE</small><b>$<span data-contar="12480" data-dec="2" data-espera="1500">0.00</span></b>
+            <div class="mini"><span>▲ $15,000.00</span><span>▼ $2,520.00</span></div></div>
+          <div class="filtros"><span class="on">Todos</span><span>Ingresos</span><span>Gastos</span></div>
+          <div class="movs">
+            <div class="mov" style="--i:0"><div class="ic" style="background:var(--ingreso-fondo)">💼</div><div class="tx">Nómina<small>Salario · Débito</small></div><div class="m" style="color:var(--ingreso)">+$15,000.00</div></div>
+            <div class="mov" style="--i:1"><div class="ic" style="background:var(--gasto-fondo)">🛒</div><div class="tx">Supermercado<small>Comida · Tarjeta</small></div><div class="m" style="color:var(--gasto)">−$1,240.50</div></div>
+            <div class="mov" style="--i:2"><div class="ic" style="background:var(--gasto-fondo)">⛽</div><div class="tx">Gasolina<small>Transporte · Efectivo</small></div><div class="m" style="color:var(--gasto)">−$800.00</div></div>
+            <div class="mov" style="--i:3"><div class="ic" style="background:var(--gasto-fondo)">🎬</div><div class="tx">Streaming<small>Entretenimiento</small></div><div class="m" style="color:var(--gasto)">−$479.50</div></div>
+          </div>
+          <div class="fab">+</div>
+          <div class="navinf"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="flotante f1 r izq" style="--i:8"><div class="ic" style="background:var(--oro-suave)">🔔</div><div>Comida al 82 %<small>Cerca del límite</small></div></div>
+      <div class="flotante f2 r der" style="--i:9"><div class="ic" style="background:var(--ingreso-fondo)">🎯</div><div style="flex:1">Meta: Viaje<small>$6,400 de $10,000</small><div class="barra"><i style="--p:64%;--i:6;background:var(--ingreso)"></i></div></div></div>
+    </div>
+  </section>
+
+  <!-- 2. PROBLEMA -->
+  <section class="slide clara" id="problema" data-notas="<b>0:35 · Problema.</b> El dinero de una familia está repartido entre personas, cuentas y tarjetas; nadie tiene la foto completa y las alertas llegan tarde.">
+    <div class="cabeza">
+      <p class="etiqueta r" style="--i:0">El problema</p>
+      <h2 class="r" style="--i:1">¿En qué se va el dinero <em>de la familia?</em></h2>
+    </div>
+    <div class="cuerpo">
+      <div class="dolores">
+        <div class="tarjeta dolor r izq" style="--i:3"><div class="icono"><svg class="trazo" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg></div>
+          <div><h3>Gastos repartidos</h3><p>Cada integrante paga con su cuenta, su tarjeta o en efectivo.</p></div></div>
+        <div class="tarjeta dolor r izq" style="--i:4"><div class="icono"><svg class="trazo" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></div>
+          <div><h3>Nadie ve el panorama completo</h3><p>No se sabe cuánto se va en comida, transporte o suscripciones.</p></div></div>
+        <div class="tarjeta dolor r izq" style="--i:5"><div class="icono"><svg class="trazo" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+          <div><h3>Las alertas llegan tarde</h3><p>Uno se entera de que se pasó del presupuesto cuando ya no hay dinero.</p></div></div>
+      </div>
+      <div class="caos r zoom" style="--i:2">
+        <div class="pregunta">?</div>
+        <div class="p t" style="--x:7%;--y:6%;--d:6s;--mx:40px;--my:20px">Mamá</div>
+        <div class="p" style="--x:42%;--y:5%;--d:8s;--mx:-30px;--my:30px">Tarjeta de crédito</div>
+        <div class="p g" style="--x:64%;--y:19%;--d:7s;--mx:-40px;--my:-10px">Súper −$1,240</div>
+        <div class="p" style="--x:9%;--y:24%;--d:9s;--mx:50px;--my:-20px">Efectivo</div>
+        <div class="p t" style="--x:38%;--y:33%;--d:7.5s;--mx:-20px;--my:40px">Papá</div>
+        <div class="p g" style="--x:5%;--y:44%;--d:6.5s;--mx:30px;--my:30px">Gasolina −$800</div>
+        <div class="p" style="--x:60%;--y:44%;--d:8.5s;--mx:-50px;--my:-30px">Transferencias</div>
+        <div class="p g" style="--x:28%;--y:58%;--d:7s;--mx:40px;--my:-30px">Suscripciones</div>
+        <div class="p t" style="--x:70%;--y:66%;--d:6s;--mx:-30px;--my:-20px">Hijos</div>
+        <div class="p" style="--x:6%;--y:72%;--d:9.5s;--mx:40px;--my:-40px">Débito</div>
+        <div class="p g" style="--x:40%;--y:80%;--d:8s;--mx:-40px;--my:-20px">Renta −$6,500</div>
+        <div class="p" style="--x:66%;--y:86%;--d:7.2s;--mx:-30px;--my:-30px">Ahorro ¿?</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SOLUCIÓN -->
+  <section class="slide clara" id="solucion" data-notas="<b>0:40 · Solución.</b> Recorrer las 6 funciones. Remarcar presupuestos con alertas (En orden / Cerca del límite / Excedido) y los consejos con IA.">
+    <div class="cabeza">
+      <p class="etiqueta r" style="--i:0">La solución</p>
+      <h2 class="r" style="--i:1">Todo el dinero de la familia, <em>en un solo lugar.</em></h2>
+    </div>
+    <div class="cuerpo">
+      <div class="funciones">
+        <div class="tarjeta funcion r" style="--i:2"><div class="icono"><svg class="trazo" viewBox="0 0 24 24"><path d="M3 7h18v12H3z"/><path d="M3 7l3-4h12l3 4M16 13h2"/></svg></div><h3>Movimientos</h3><p>Ingresos y gastos por cuenta y categoría.</p><span class="chip neutro">Filtros y saldo al día</span></div>
+        <div class="tarjeta funcion r" style="--i:3"><div class="icono"><svg class="trazo" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></div><h3>Presupuestos</h3><p>Límite mensual por categoría con alertas.</p><span class="chip aviso">Aviso configurable %</span></div>
+        <div class="tarjeta funcion r" style="--i:4"><div class="icono"><svg class="trazo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Metas de ahorro</h3><p>Aportes y avance hacia cada objetivo.</p><span class="chip ok">Activa → Lograda</span></div>
+        <div class="tarjeta funcion r" style="--i:5"><div class="icono"><svg class="trazo" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div><h3>En familia</h3><p>Invitaciones por correo y un espacio compartido.</p><span class="chip neutro">Admin · Editor · Lector</span></div>
+        <div class="tarjeta funcion r" style="--i:6"><div class="icono"><svg class="trazo" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></div><h3>Análisis</h3><p>Gasto por categoría y proyección del próximo mes.</p><span class="chip neutro">Reporte CSV</span></div>
+        <div class="tarjeta funcion ia r" style="--i:7"><div class="icono"><svg class="trazo" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></div><h3>Consejos con IA</h3><p>Recomendaciones de ahorro con tus datos reales.</p><span class="chip">Google Gemini</span></div>
+      </div>
+      <div class="tarjeta presupuestos r der" style="--i:4">
+        <div><p class="etiqueta">Presupuestos · diciembre</p><h3>Alertas antes de que sea tarde</h3></div>
+        <div class="pres"><div class="fila">Comida <span class="chip aviso">Cerca del límite</span></div>
+          <div class="barra"><i style="--p:82%;--i:0;background:var(--oro)"></i></div><div class="monto">$4,100 de $5,000 · 82 %</div></div>
+        <div class="pres"><div class="fila">Transporte <span class="chip ok">En orden</span></div>
+          <div class="barra"><i style="--p:46%;--i:1;background:var(--ingreso)"></i></div><div class="monto">$920 de $2,000 · 46 %</div></div>
+        <div class="pres"><div class="fila">Entretenimiento <span class="chip mal">Excedido</span></div>
+          <div class="barra"><i style="--p:100%;--i:2;background:var(--gasto)"></i></div><div class="monto">$1,680 de $1,500 · 112 %</div></div>
+        <div class="aviso-push"><div class="ic"><svg class="trazo" width="22" height="22" viewBox="0 0 24 24" style="stroke:#fff"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+          <div>Te pasaste en Entretenimiento<small>Notificación · hace un momento</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ARQUITECTURA -->
+  <section class="slide clara" id="arquitectura" data-notas="<b>0:35 · Arquitectura.</b> Screaming Architecture: los paquetes son funciones del negocio. Dentro de cada una, las capas ui → viewmodels → services → repositories → entities. El backend sigue la misma idea, con controllers.">
+    <div class="cabeza">
+      <p class="etiqueta r" style="--i:0">Arquitectura</p>
+      <h2 class="r" style="--i:1">Screaming Architecture: <em>el código dice qué hace la app.</em></h2>
+    </div>
+    <div class="cuerpo">
+      <div class="tarjeta arbol r izq" style="--i:2">
+        <div class="raiz" style="--i:0">mx.finanzasmart.app/</div>
+        <div style="--i:1">├─ <span class="f">autenticacion/</span>  <span class="c">registro, login</span></div>
+        <div style="--i:2">├─ <span class="f">movimientos/</span></div>
+        <div style="--i:3">│  ├─ <span class="x">ui/  viewmodels/</span></div>
+        <div style="--i:4">│  └─ <span class="x">services/  repositories/</span></div>
+        <div style="--i:5">├─ <span class="f">presupuestos/</span></div>
+        <div style="--i:6">├─ <span class="f">metas/</span></div>
+        <div style="--i:7">├─ <span class="f">familia/</span>  <span class="c">roles</span></div>
+        <div style="--i:8">├─ <span class="f">notificaciones/</span></div>
+        <div style="--i:9">├─ <span class="f">analisis/</span>  <span class="c">reportes</span></div>
+        <div style="--i:10">├─ <span class="f">consejos/</span>  <span class="c">IA</span></div>
+        <div style="--i:11">├─ <span class="f">perfil/</span></div>
+        <div style="--i:12">└─ <span class="f">compartido/</span>  <span class="c">red, Room</span></div>
+      </div>
+      <div class="lado">
+        <div class="capas">
+          <div class="riel"><i></i></div>
+          <div class="tarjeta capa r" style="--i:3"><code>ui/</code><span>Pantallas en Jetpack Compose</span><em>PantallaMovimientos</em></div>
+          <div class="tarjeta capa r" style="--i:4"><code>viewmodels/</code><span>Estado de la pantalla (MVVM)</span><em>MovimientosViewModel</em></div>
+          <div class="tarjeta capa r" style="--i:5"><code>services/</code><span>Reglas de negocio y validaciones</span><em>MovimientosService</em></div>
+          <div class="tarjeta capa r" style="--i:6"><code>repositories/</code><span>API con Ktor Client + caché Room</span><em>MovimientosRepository</em></div>
+          <div class="tarjeta capa r" style="--i:7"><code>entities/</code><span>Modelos serializables</span><em>Movimientos.kt</em></div>
+        </div>
+        <p class="cita r" style="--i:8">100 % Kotlin en la app y en el API. Sesión cifrada con DataStore + Android Keystore.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. NUBE -->
+  <section class="slide oscura" id="nube" data-notas="<b>0:45 · Nube.</b> App → API propia en Ktor desplegada en Render con Swagger → PostgreSQL en Neon. Terceros: Gemini y Brevo. Cada acción publica un evento en RabbitMQ y un consumidor lo guarda en MongoDB. Room guarda la última respuesta para el modo sin conexión.">
+    <div class="rejilla"></div>
+    <div class="cabeza">
+      <p class="etiqueta r" style="--i:0">En la nube</p>
+      <h2 class="r" style="--i:1">API propia, documentada y <em>orientada a eventos.</em></h2>
+    </div>
+    <div class="cuerpo">
+      <div class="diagrama">
+        <svg class="lineas" viewBox="0 0 1680 690">
+          <path pathLength="1" style="--i:0" d="M380 340 L640 340"/>
+          <path pathLength="1" style="--i:1" d="M1060 315 C1180 315 1180 75 1300 75"/>
+          <path pathLength="1" style="--i:2" d="M1060 340 C1180 340 1180 255 1300 255"/>
+          <path pathLength="1" style="--i:3" d="M1060 365 C1180 365 1180 435 1300 435"/>
+          <path pathLength="1" style="--i:4" d="M850 450 L850 560"/>
+          <path pathLength="1" style="--i:5" d="M1060 625 L1300 625"/>
+          <path pathLength="1" style="--i:6" d="M190 450 L190 560"/>
+          <text x="432" y="322">HTTPS · JWT</text>
+          <text x="868" y="512">evento</text>
+          <text x="1106" y="608">ack al guardar</text>
+          <text x="208" y="512">caché</text>
+          <circle class="punto" r="7"><animateMotion dur="2.2s" repeatCount="indefinite" path="M380 340 L640 340"/></circle>
+          <circle class="punto" r="6"><animateMotion dur="2.6s" repeatCount="indefinite" begin=".4s" path="M1060 315 C1180 315 1180 75 1300 75"/></circle>
+          <circle class="punto" r="6"><animateMotion dur="2.6s" repeatCount="indefinite" begin="1s" path="M1060 340 C1180 340 1180 255 1300 255"/></circle>
+          <circle class="punto" r="6"><animateMotion dur="2.6s" repeatCount="indefinite" begin="1.6s" path="M1060 365 C1180 365 1180 435 1300 435"/></circle>
+          <circle class="punto menta" r="7"><animateMotion dur="1.6s" repeatCount="indefinite" path="M850 450 L850 560"/></circle>
+          <circle class="punto menta" r="7"><animateMotion dur="2s" repeatCount="indefinite" begin=".8s" path="M1060 625 L1300 625"/></circle>
+          <circle class="punto menta" r="6"><animateMotion dur="1.8s" repeatCount="indefinite" begin=".3s" path="M190 450 L190 560"/></circle>
+        </svg>
+        <div class="nodo vidrio r izq" style="--i:2;left:0;top:230px;width:380px;height:220px">
+          <small>App Android</small><b>Kotlin + Compose</b><span>Ktor Client · DataStore + Keystore</span>
+          <div class="tags"><i>Material 3</i><i>ES / EN</i></div></div>
+        <div class="nodo vidrio principal r zoom" style="--i:3;left:640px;top:230px;width:420px;height:220px">
+          <small>API REST · Render</small><b>Ktor 3 + Docker</b><span>JWT con rotación · Argon2id</span>
+          <div class="tags"><i>Swagger / OpenAPI</i><i>45 endpoints</i></div></div>
+        <div class="nodo vidrio r der" style="--i:4;left:1300px;top:10px;width:380px;height:130px"><small>Base de datos</small><b>PostgreSQL · Neon</b><span>Usuarios, movimientos, metas…</span></div>
+        <div class="nodo vidrio r der" style="--i:5;left:1300px;top:190px;width:380px;height:130px"><small>3rd party · IA</small><b>Google Gemini</b><span>Consejos de ahorro personalizados</span></div>
+        <div class="nodo vidrio r der" style="--i:6;left:1300px;top:370px;width:380px;height:130px"><small>3rd party · correo</small><b>Brevo</b><span>Códigos de verificación e invitaciones</span></div>
+        <div class="nodo vidrio evento r izq" style="--i:7;left:0;top:560px;width:380px;height:130px"><small>Persistencia local</small><b>Room</b><span>Modo sin conexión</span></div>
+        <div class="nodo vidrio evento r" style="--i:8;left:640px;top:560px;width:420px;height:130px"><small>Cola de mensajes</small><b>RabbitMQ · CloudAMQP</b><span>Cola durable finanzasmart.actividad</span></div>
+        <div class="nodo vidrio evento r der" style="--i:9;left:1300px;top:560px;width:380px;height:130px"><small>NoSQL · bitácora</small><b>MongoDB · Atlas</b><span>GET /api/actividad</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. EXTRAS -->
+  <section class="slide clara" id="extras" data-notas="<b>0:40 · Extras.</b> MongoDB (bitácora), RabbitMQ (eventos con ack), Room (modo sin conexión), CI/CD + inglés y uso documentado de IA.">
+    <div class="cabeza">
+      <p class="etiqueta r" style="--i:0">Calidad y extras</p>
+      <h2 class="r" style="--i:1">Más allá de <em>lo obligatorio.</em></h2>
+    </div>
+    <div class="cuerpo">
+      <div class="tarjeta extra r" style="--i:2"><div class="palomita"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div class="icono"><svg class="trazo" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></div>
+        <h3>MongoDB</h3><p>Bitácora de actividad del usuario en Atlas.</p>
+        <div class="muestra"><div class="mini-et"><span>actividad</span><span>Atlas</span></div>
+          <div class="codigo"><span style="--i:0">{</span><span style="--i:1">  <i class="k">"_id"</i>: <i class="s">"a91f…"</i>,</span><span style="--i:2">  <i class="k">"usuarioId"</i>: <i class="s">"7c2e…"</i>,</span><span style="--i:3">  <i class="k">"accion"</i>:</span><span style="--i:4">    <i class="s">"MOVIMIENTO_CREADO"</i>,</span><span style="--i:5">  <i class="k">"metodo"</i>: <i class="s">"POST"</i>,</span><span style="--i:6">  <i class="k">"ruta"</i>:</span><span style="--i:7">    <i class="s">"/api/movimientos"</i>,</span><span style="--i:8">  <i class="k">"estado"</i>: <i class="s">201</i>,</span><span style="--i:9">  <i class="k">"fecha"</i>: <i class="s">"2026-12-06"</i></span><span style="--i:10">}</span></div>
+          <span class="chip neutro" style="align-self:flex-start">Índice usuario + fecha</span></div></div>
+      <div class="tarjeta extra r" style="--i:3"><div class="palomita"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div class="icono"><svg class="trazo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg></div>
+        <h3>RabbitMQ</h3><p>Cada acción publica un evento; se confirma al guardarse.</p>
+        <div class="muestra"><div class="mini-et"><span>API</span><span>Consumidor</span></div>
+          <div class="tubo"><i style="--d:0s"></i><i style="--d:.9s"></i><i style="--d:1.8s"></i><i style="--d:2.7s"></i></div>
+          <div class="acks"><div style="--i:0">MOVIMIENTO_CREADO <b>ack ✓</b></div><div style="--i:1">PRESUPUESTO_CREADO <b>ack ✓</b></div><div style="--i:2">META_CREADA <b>ack ✓</b></div><div style="--i:3">APORTE_REGISTRADO <b>ack ✓</b></div><div style="--i:4">INVITACION_ENVIADA <b>ack ✓</b></div><div style="--i:5">REPORTE_EXPORTADO <b>ack ✓</b></div></div>
+          <span class="chip neutro" style="align-self:flex-start">Cola durable</span></div></div>
+      <div class="tarjeta extra r" style="--i:4"><div class="palomita"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div class="icono"><svg class="trazo" viewBox="0 0 24 24"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg></div>
+        <h3>Room</h3><p>Sin internet, la app muestra lo último guardado.</p>
+        <div class="muestra"><div class="offline"><svg class="trazo" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>Modo avión · datos guardados</div>
+          <div class="fila-m"><i style="background:var(--ingreso-fondo)">💼</i>Nómina<b style="color:var(--ingreso)">+$15,000</b></div>
+          <div class="fila-m"><i style="background:var(--gasto-fondo)">🛒</i>Súper<b style="color:var(--gasto)">−$1,240</b></div>
+          <div class="fila-m"><i style="background:var(--gasto-fondo)">⛽</i>Gasolina<b style="color:var(--gasto)">−$800</b></div>
+          <div class="fila-m"><i style="background:var(--gasto-fondo)">🎬</i>Streaming<b style="color:var(--gasto)">−$480</b></div>
+          <div class="fila-m"><i style="background:var(--gasto-fondo)">🏠</i>Renta<b style="color:var(--gasto)">−$6,500</b></div>
+          <div class="fila-m"><i style="background:var(--oro-suave)">🎯</i>Meta: Viaje<b style="color:var(--oro-texto)">64 %</b></div>
+          <span class="chip neutro" style="align-self:flex-start">Al cerrar sesión se borra</span></div></div>
+      <div class="tarjeta extra r" style="--i:5"><div class="palomita"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div class="icono"><svg class="trazo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <h3>CI/CD + inglés</h3><p>GitHub Actions en cada PR; la app habla dos idiomas.</p>
+        <div class="muestra"><div class="mini-et"><span>GitHub Actions</span><span>main</span></div>
+          <div class="job"><span>Tests app</span><div class="barra"><i style="--p:100%;--i:0;background:var(--ingreso)"></i></div><em style="--i:0">✓</em></div>
+          <div class="job"><span>Tests API</span><div class="barra"><i style="--p:100%;--i:1;background:var(--ingreso)"></i></div><em style="--i:1">✓</em></div>
+          <div class="job"><span>APK</span><div class="barra"><i style="--p:100%;--i:2;background:var(--ingreso)"></i></div><em style="--i:2">✓</em></div>
+          <div class="job"><span>Docker</span><div class="barra"><i style="--p:100%;--i:3;background:var(--ingreso)"></i></div><em style="--i:3">✓</em></div>
+          <div class="job"><span>Deploy</span><div class="barra"><i style="--p:100%;--i:4;background:var(--ingreso)"></i></div><em style="--i:4">✓</em></div>
+          <div class="lengua"><small>ES ⇄ EN</small><span class="idioma" id="idioma"><span>Movimientos</span><span class="fuera">Transactions</span></span></div>
+          <span class="chip neutro" style="align-self:flex-start">values/ · values-en/</span></div></div>
+      <div class="tarjeta extra r" style="--i:6"><div class="palomita"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div class="icono"><svg class="trazo" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 7V3M9 13h.01M15 13h.01M9.5 17h5"/></svg></div>
+        <h3>Vibecoding</h3><p>IA con metodología, prompts y revisión humana.</p>
+        <div class="muestra"><div class="burbuja"><small>PROMPT</small><span id="prompt" data-texto="Agrega una caché con Room que solo se use sin conexión. Con internet, la app debe comportarse igual."></span><i class="caret"></i></div>
+          <div class="respuesta" id="respuesta"><span class="chip ok">✓ Compila</span><span class="chip ok">✓ 5 pruebas pasan</span><span class="chip neutro">feature/room-cache</span><span class="chip neutro">Revisado en el PR #9</span></div></div></div>
+    </div>
+  </section>
+
+  <!-- 7. CIFRAS -->
+  <section class="slide oscura" id="cifras" data-notas="<b>0:20 · Cifras.</b> 45 endpoints en Swagger, 12 pantallas, 25 pruebas automatizadas y 13 Pull Requests. El CI corre en cada cambio.">
+    <div class="mancha oro" style="top:auto;bottom:-300px;right:-200px"></div><div class="rejilla"></div>
+    <div class="cabeza">
+      <p class="etiqueta r" style="--i:0">En números</p>
+      <h2 class="r" style="--i:1">Un proyecto <em>medible.</em></h2>
+    </div>
+    <div class="cuerpo">
+      <div class="tiles">
+        <div class="tile vidrio r" style="--i:2"><svg class="trazo fondo-ic" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+          <b class="brillo" data-contar="45">0</b>
+          <div class="desglose"><div><span>GET</span><div class="barra"><i style="--p:100%;--i:0"></i></div><em>21</em></div><div><span>POST</span><div class="barra"><i style="--p:81%;--i:1"></i></div><em>17</em></div><div><span>PATCH</span><div class="barra"><i style="--p:29%;--i:2"></i></div><em>6</em></div><div><span>DELETE</span><div class="barra"><i style="--p:5%;--i:3"></i></div><em>1</em></div></div>
+          <div><h3>endpoints</h3><p>Documentados en Swagger con OpenAPI 3.</p></div></div>
+        <div class="tile vidrio r" style="--i:3"><svg class="trazo fondo-ic" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+          <b class="brillo" data-contar="12">0</b>
+          <div class="etiquetas"><i>Login</i><i>Registro</i><i>Verificar</i><i>Movimientos</i><i>Presupuestos</i><i>Metas</i><i>Familia</i><i>Invitación</i><i>Análisis</i><i>Notificaciones</i><i>Perfil</i></div>
+          <div><h3>pantallas</h3><p>Jetpack Compose + Material 3.</p></div></div>
+        <div class="tile vidrio r" style="--i:4"><svg class="trazo fondo-ic" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+          <b class="brillo" data-contar="25">0</b>
+          <div class="desglose"><div><span>App</span><div class="barra"><i style="--p:79%;--i:0"></i></div><em>11</em></div><div><span>API</span><div class="barra"><i style="--p:100%;--i:1"></i></div><em>14</em></div></div>
+          <div><h3>pruebas</h3><p>Validación, caché Room, bitácora, reglas y consejos.</p></div></div>
+        <div class="tile vidrio r" style="--i:5"><svg class="trazo fondo-ic" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="12" r="3"/><path d="M6 9v6M9 6h2a7 7 0 0 1 7 6"/></svg>
+          <b class="brillo" data-contar="13">0</b>
+          <div class="desglose personas"><div><span class="a a-az">AR</span><div class="barra"><i style="--p:100%;--i:0;background:var(--menta)"></i></div><em>7</em></div><div><span class="a a-mi">MA</span><div class="barra"><i style="--p:86%;--i:1"></i></div><em>6</em></div></div>
+          <div><h3>Pull Requests</h3><p>Ramas feature/* y fix/*, sin pushes directos.</p></div></div>
+      </div>
+      <div class="ci vidrio r" style="--i:6">
+        <div class="tit">GitHub Actions · rama main <small>Merge #13 · 63c918d</small></div>
+        <div class="jobs">
+          <div class="jobg"><div class="fila">Android · Pruebas y APK <span>3m 11s</span></div><div class="barra"><i style="--p:100%;--i:0;background:linear-gradient(90deg,var(--ingreso),#3FA873)"></i></div><div class="estado" style="--i:0">✓ Correcto · APK como artefacto</div></div>
+          <div class="jobg"><div class="fila">Backend · Pruebas y JAR <span>2m 44s</span></div><div class="barra"><i style="--p:100%;--i:1;background:linear-gradient(90deg,var(--ingreso),#3FA873)"></i></div><div class="estado" style="--i:1">✓ Correcto · imagen Docker</div></div>
+          <div class="jobg"><div class="fila">Backend · Desplegar en Render <span>main</span></div><div class="barra"><i style="--p:100%;--i:2;background:linear-gradient(90deg,var(--ingreso),#3FA873)"></i></div><div class="estado" style="--i:2">✓ Correcto · solo si las pruebas pasan</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. PROCESO -->
+  <section class="slide clara" id="proceso" data-notas="<b>0:30 · Cómo trabajamos.</b> Ramas feature/*, Pull Request, CI en verde y merge. Ningún cambio directo a main. La IA se usó con plan, restricciones, pruebas y revisión humana.">
+    <div class="cabeza">
+      <p class="etiqueta r" style="--i:0">Cómo trabajamos</p>
+      <h2 class="r" style="--i:1">Ramas, Pull Requests y <em>CI en verde.</em></h2>
+    </div>
+    <div class="cuerpo">
+      <div class="izquierda">
+        <div class="tarjeta flujo r" style="--i:2">
+          <div class="paso">feature/*<small>una rama por función</small></div><div class="flecha"><i style="--d:0s"></i></div>
+          <div class="paso">Pull Request<small>descripción y pruebas</small></div><div class="flecha"><i style="--d:.6s"></i></div>
+          <div class="paso">CI ✓<small>GitHub Actions</small></div><div class="flecha"><i style="--d:1.2s"></i></div>
+          <div class="paso main">main<small>sin pushes directos</small></div>
+        </div>
+        <div class="metodo">
+          <div class="tarjeta r" style="--i:4"><b>1</b><h3>Contexto primero</h3><p>La IA lee la estructura y la capa a tocar antes de proponer.</p></div>
+          <div class="tarjeta r" style="--i:5"><b>2</b><h3>Plan antes de código</h3><p>Ramas, archivos y riesgos; el equipo lo revisa.</p></div>
+          <div class="tarjeta r" style="--i:6"><b>3</b><h3>Verificación automática</h3><p>Compila y corre las pruebas antes de cada commit.</p></div>
+          <div class="tarjeta r" style="--i:7"><b>4</b><h3>Revisión humana</h3><p>Nada se integra sin entenderlo. Secretos fuera del repo.</p></div>
+        </div>
+      </div>
+      <div class="tarjeta prs r der" style="--i:3">
+        <p class="etiqueta">GitHub · azuu-rgb/finanzasmart-kotlin</p>
+        <h3>Pull Requests <span class="chip ok">13 integrados</span></h3>
+        <div class="lista-pr">
+          <div class="pr" style="--i:0"><span class="n">#1</span><span class="a a-az">AR</span><span class="t">API en Kotlin con Ktor, PostgreSQL y Swagger</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:1"><span class="n">#2</span><span class="a a-az">AR</span><span class="t">App Android en Kotlin y Jetpack Compose</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:2"><span class="n">#3</span><span class="a a-az">AR</span><span class="t">Corrige la inferencia de tipos recursiva</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:3"><span class="n">#4</span><span class="a a-az">AR</span><span class="t">Corrige alcances de Compose en autenticación</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:4"><span class="n">#5</span><span class="a a-az">AR</span><span class="t">Normaliza la URL del API en la app</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:5"><span class="n">#6</span><span class="a a-az">AR</span><span class="t">Capa de servicios en la app Android</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:6"><span class="n">#7</span><span class="a a-az">AR</span><span class="t">Estilo de la app con la identidad del sitio web</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:7"><span class="n">#8</span><span class="a a-mi">MA</span><span class="t">CI/CD con GitHub Actions y pruebas unitarias</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:8"><span class="n">#9</span><span class="a a-mi">MA</span><span class="t">Modo sin conexión con caché en Room</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:9"><span class="n">#10</span><span class="a a-mi">MA</span><span class="t">Bitácora de actividad con RabbitMQ y MongoDB</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:10"><span class="n">#11</span><span class="a a-mi">MA</span><span class="t">Textos en strings.xml y traducción al inglés</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:11"><span class="n">#12</span><span class="a a-mi">MA</span><span class="t">Documentación del uso de IA y README</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:12"><span class="n">#13</span><span class="a a-mi">MA</span><span class="t">Corrige el job de despliegue del CI</span><span class="ok">✓</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. DEMO -->
+  <section class="slide oscura" id="demo" data-notas="<b>0:10 · Pasar a la demo.</b> Antes de presentar: abrir /api/healthz en Render 5 minutos antes. Seguir el orden de la derecha (máx. 15 min).">
+    <div class="mancha oro" style="top:auto;bottom:-280px;right:auto;left:-220px"></div><div class="mancha menta" style="left:auto;right:-200px;bottom:auto;top:-260px"></div><div class="rejilla"></div>
+    <div class="cuerpo">
+      <div class="demo-izq">
+        <p class="etiqueta r" style="--i:0"><span class="pulso"></span>En vivo · 15 minutos</p>
+        <h2 class="r" style="--i:1">Vamos a la <em>demo.</em></h2>
+        <!-- <p class="gracias r" style="--i:2">Del registro a la bitácora en la nube,<br>en el celular y en Swagger.</p> -->
+        <div class="logo r" style="--i:3;--t:62px;margin-top:56px"><div class="marca">FS</div><div class="nombre" style="color:#fff">FinanzaSmart</div></div>
+      </div>
+      <div class="ruta">
+        <div class="riel"><i></i></div>
+        <div class="parada vidrio r der" style="--i:2"><b>1</b>Registro con verificación por correo<small>BREVO</small></div>
+        <div class="parada vidrio r der" style="--i:3"><b>2</b>Ingreso, gasto y saldo<small>MOVIMIENTOS</small></div>
+        <div class="parada vidrio r der" style="--i:4"><b>3</b>Presupuesto y alerta de límite<small>NOTIFICACIONES</small></div>
+        <div class="parada vidrio r der" style="--i:5"><b>4</b>Meta de ahorro y aportes<small>METAS</small></div>
+        <div class="parada vidrio r der" style="--i:6"><b>5</b>Invitar y cambiar al espacio familiar<small>FAMILIA</small></div>
+        <div class="parada vidrio r der" style="--i:7"><b>6</b>Gráficas, proyección y consejos<small>GEMINI</small></div>
+        <div class="parada vidrio r der" style="--i:8"><b>7</b>Modo avión y cambio a inglés<small>ROOM · I18N</small></div>
+        <div class="parada vidrio r der" style="--i:9"><b>8</b>Swagger: GET /api/actividad<small>RABBITMQ · MONGO</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cortina de transición -->
+  <div class="cortina" id="cortina"><i></i><i></i><div class="sello"><div class="marca">FS</div><span id="sello-titulo"></span></div></div>
+
+  <!-- Interfaz -->
+  <div class="ui marca-pie"><div class="logo"><div class="marca">FS</div><div class="nombre">FinanzaSmart</div></div></div>
+  <div class="ui contador" id="contador">01 / 09</div>
+  <div class="ui reloj" id="reloj">0:00</div>
+  <div class="ui progreso"><i id="barra"></i></div>
+</div>
+
+<div class="notas" id="notas"></div>
+<div class="ayuda" id="ayuda">→ comenzar · ← → navegar · F pantalla completa · T cronómetro · N notas</div>
+
+<script>
+(() => {
+  const escenario = document.getElementById('escenario');
+  const slides = [...document.querySelectorAll('.slide')];
+  const barra = document.getElementById('barra');
+  const contador = document.getElementById('contador');
+  const notas = document.getElementById('notas');
+  const reloj = document.getElementById('reloj');
+  const ayuda = document.getElementById('ayuda');
+  const total = slides.length;          // incluye la pantalla negra
+  // Siempre animada: la opción "reducir movimiento" del sistema apagaría la presentación en el salón.
+  const reducido = false;
+  let actual = 0;
+
+  // Escala el escenario 1920×1080 a la ventana.
+  const ajustar = () => escenario.style.setProperty('--k', Math.min(innerWidth / 1920, innerHeight / 1080));
+  addEventListener('resize', ajustar); ajustar();
+
+  // Contadores animados.
+  const fmt = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  function contar(slide) {
+    slide.querySelectorAll('[data-contar]').forEach(el => {
+      const fin = +el.dataset.contar, dec = +(el.dataset.dec || 0);
+      if (reducido) { el.textContent = fmt(fin, dec); return; }
+      const inicio = performance.now() + (+el.dataset.espera || 800), dur = 1800;
+      el.textContent = fmt(0, dec);
+      const paso = t => {
+        const p = Math.min(Math.max((t - inicio) / dur, 0), 1);
+        el.textContent = fmt(fin * (1 - Math.pow(1 - p, 4)), dec);
+        if (p < 1 && slide.classList.contains('activa')) requestAnimationFrame(paso);
+        else if (p >= 1) el.textContent = fmt(fin, dec);
+      };
+      requestAnimationFrame(paso);
+    });
+  }
+
+  // Prompt que se escribe solo (diapositiva de extras).
+  const prompt = document.getElementById('prompt');
+  const respuesta = document.getElementById('respuesta');
+  let tEspera, tTecla;
+  function escribir() {
+    clearTimeout(tEspera); clearInterval(tTecla);
+    const texto = prompt.dataset.texto;
+    respuesta.classList.remove('visible');
+    if (reducido) { prompt.textContent = texto; respuesta.classList.add('visible'); return; }
+    prompt.textContent = '';
+    let i = 0;
+    tEspera = setTimeout(() => {
+      tTecla = setInterval(() => {
+        prompt.textContent = texto.slice(0, ++i);
+        if (i >= texto.length) { clearInterval(tTecla); setTimeout(() => respuesta.classList.add('visible'), 300); }
+      }, 30);
+    }, 1600);
+  }
+
+  function ir(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    slides.forEach((s, i) => {
+      s.classList.toggle('activa', i === n);
+      s.classList.toggle('previa', i < n);
+    });
+    actual = n;
+    const s = slides[n];
+    escenario.classList.toggle('en-negra', n === 0);
+    escenario.classList.toggle('en-oscura', s.classList.contains('oscura'));
+    escenario.classList.toggle('sin-pie', n === 1 || n === total - 1);
+    barra.style.width = (n / (total - 1) * 100) + '%';
+    contador.textContent = String(n).padStart(2, '0') + ' / ' + String(total - 1).padStart(2, '0');
+    notas.innerHTML = s.dataset.notas || '';
+    history.replaceState(null, '', '#' + n);
+    if (n > 0) ayuda.style.opacity = 0;
+    contar(s);
+    if (s.contains(prompt)) escribir();
+  }
+
+  // Cortina entre diapositivas: cubre la pantalla, cambia la diapositiva a la mitad y se retira.
+  const cortina = document.getElementById('cortina');
+  const selloTitulo = document.getElementById('sello-titulo');
+  let ocupado = false;
+  function navegar(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === actual || ocupado) return;
+    // De la pantalla negra a la portada (y de regreso) se usa el círculo, sin cortina.
+    if (reducido || actual === 0 || n === 0) { ir(n); return; }
+    ocupado = true;
+    selloTitulo.textContent = (slides[n].querySelector('.etiqueta')?.textContent || 'FinanzaSmart').trim();
+    cortina.className = 'cortina';
+    void cortina.offsetWidth;
+    cortina.className = 'cortina ' + (n > actual ? 'adelante' : 'atras');
+    setTimeout(() => ir(n), 560);
+    setTimeout(() => { cortina.className = 'cortina'; ocupado = false; }, 1200);
+  }
+
+  // Cronómetro (límite de la rúbrica: 5 minutos de diapositivas).
+  let inicioReloj = null;
+  function iniciarReloj() { inicioReloj = Date.now(); reloj.classList.add('visible'); }
+  setInterval(() => {
+    if (!inicioReloj) return;
+    const s = Math.floor((Date.now() - inicioReloj) / 1000);
+    reloj.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    reloj.classList.toggle('tarde', s >= 240 && s < 300);
+    reloj.classList.toggle('fuera', s >= 300);
+  }, 250);
+
+  // Palabra que alterna entre español e inglés.
+  const pares = [['Movimientos', 'Transactions'], ['Presupuestos', 'Budgets'], ['Metas', 'Goals'], ['Familia', 'Family']];
+  const idioma = document.getElementById('idioma');
+  let k = 0, en = false;
+  setInterval(() => {
+    if (reducido) return;
+    const [a, b] = idioma.children;
+    en = !en; if (!en) k = (k + 1) % pares.length;
+    const visible = en ? b : a, oculto = en ? a : b;
+    visible.textContent = pares[k][en ? 1 : 0];
+    visible.classList.remove('fuera'); oculto.classList.add('fuera');
+  }, 1800);
+
+  function pantallaCompleta() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tecla = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(tecla)) { e.preventDefault(); navegar(actual + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(tecla)) { e.preventDefault(); navegar(actual - 1); }
+    else if (tecla === 'Home') navegar(0);
+    else if (tecla === 'End') navegar(total - 1);
+    else if (tecla === 'f' || tecla === 'F') pantallaCompleta();
+    else if (tecla === 't' || tecla === 'T') iniciarReloj();
+    else if (tecla === 'n' || tecla === 'N') notas.classList.toggle('visible');
+  });
+  addEventListener('click', e => {
+    if (e.target.closest('.notas')) return;
+    navegar(actual + (e.clientX > innerWidth * 0.3 ? 1 : -1));
+  });
+  let x0 = null;
+  addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) navegar(actual + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+
+  const desdeUrl = parseInt(location.hash.slice(1), 10);
+  setTimeout(() => ir(Number.isFinite(desdeUrl) ? desdeUrl : 0), 60);
+})();
+</script>
+</body>
+</html>
