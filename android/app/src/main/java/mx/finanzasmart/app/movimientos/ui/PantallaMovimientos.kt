@@ -1,6 +1,20 @@
 package mx.finanzasmart.app.movimientos.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import mx.finanzasmart.app.compartido.ui.BotonAgregar
+import mx.finanzasmart.app.compartido.ui.ColorGrisClaro
+import mx.finanzasmart.app.compartido.ui.ColorMenta
+import mx.finanzasmart.app.compartido.ui.ColorMuted
+import mx.finanzasmart.app.compartido.ui.ColorTinta
+import mx.finanzasmart.app.compartido.ui.EstiloEtiqueta
+import mx.finanzasmart.app.compartido.ui.IconoMovimiento
+import mx.finanzasmart.app.compartido.ui.Panel
+import mx.finanzasmart.app.compartido.ui.PanelDestacado
+import mx.finanzasmart.app.compartido.ui.TituloSeccion
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,16 +26,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -66,25 +75,36 @@ fun PantallaMovimientos(vm: MovimientosViewModel, puedeEditar: Boolean) {
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            if (puedeEditar) FloatingActionButton(onClick = vm::abrirFormulario) { Icon(Icons.Filled.Add, "Nuevo movimiento") }
+            if (puedeEditar) BotonAgregar("Nuevo movimiento", vm::abrirFormulario)
         },
     ) { relleno ->
         ContenidoCarga(vm.estado, vm::recargar) { datos ->
-            LazyColumn(Modifier.fillMaxSize().padding(relleno)) {
+            LazyColumn(
+                Modifier.fillMaxSize().padding(relleno),
+                contentPadding = PaddingValues(bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 item {
                     LazyRow(
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(datos.cuentas, key = { it.id }) { cuenta ->
-                            Card(Modifier.width(170.dp)) {
-                                Column(Modifier.padding(12.dp)) {
-                                    Text(cuenta.nombre, style = MaterialTheme.typography.labelLarge)
-                                    Text(dinero(cuenta.saldoActual, cuenta.monedaCodigo), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                }
+                            PanelDestacado(Modifier.width(190.dp)) {
+                                Text(cuenta.nombre.uppercase(), style = EstiloEtiqueta, color = ColorMenta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    dinero(cuenta.saldoActual, cuenta.monedaCodigo),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                )
+                                Text("Saldo disponible", style = MaterialTheme.typography.bodySmall, color = ColorGrisClaro)
                             }
                         }
                     }
+                }
+                item {
+                    TituloSeccion("Movimientos", Modifier.padding(horizontal = 16.dp))
                 }
                 item {
                     Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -95,24 +115,32 @@ fun PantallaMovimientos(vm: MovimientosViewModel, puedeEditar: Boolean) {
                 }
                 if (datos.movimientos.isEmpty()) item { MensajeVacio("Aún no hay movimientos. Registra tu primer ingreso o gasto con el botón +.") }
                 items(datos.movimientos, key = { it.id }) { m ->
-                    ListItem(
-                        headlineContent = { Text(m.descripcion ?: m.categoriaNombre ?: m.tipo) },
-                        supportingContent = {
-                            Text(listOfNotNull(m.categoriaNombre, m.cuentaNombre, fechaCorta(m.fechaOperacion), m.integrante).joinToString(" · "))
-                        },
-                        trailingContent = {
-                            Row {
+                    Panel(Modifier.padding(horizontal = 16.dp), relleno = 12.dp) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            IconoMovimiento(m.esIngreso)
+                            Column(Modifier.weight(1f)) {
                                 Text(
-                                    (if (m.esIngreso) "+" else "−") + dinero(m.monto, m.monedaCodigo),
-                                    color = if (m.esIngreso) ColorIngreso else ColorGasto,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(top = 12.dp),
+                                    m.descripcion ?: m.categoriaNombre ?: m.tipo,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
-                                if (puedeEditar) IconButton(onClick = { porEliminar = m }) { Icon(Icons.Outlined.Delete, "Eliminar") }
+                                Text(
+                                    listOfNotNull(m.categoriaNombre, m.cuentaNombre, fechaCorta(m.fechaOperacion), m.integrante).joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = ColorMuted,
+                                )
                             }
-                        },
-                    )
-                    HorizontalDivider()
+                            Text(
+                                (if (m.esIngreso) "+" else "−") + dinero(m.monto, m.monedaCodigo),
+                                color = if (m.esIngreso) ColorIngreso else ColorGasto,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            if (puedeEditar) {
+                                IconButton(onClick = { porEliminar = m }) { Icon(Icons.Outlined.Delete, "Eliminar", tint = ColorMuted) }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -135,7 +163,8 @@ private fun DialogoMovimiento(vm: MovimientosViewModel) {
     val cuentas = (vm.estado as? mx.finanzasmart.app.compartido.ui.EstadoCarga.Listo)?.datos?.cuentas.orEmpty()
     AlertDialog(
         onDismissRequest = vm::cerrarFormulario,
-        title = { Text("Nuevo movimiento") },
+        containerColor = Color.White,
+        title = { Text("Nuevo movimiento", fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -151,6 +180,6 @@ private fun DialogoMovimiento(vm: MovimientosViewModel) {
             }
         },
         confirmButton = { BotonPrincipal("Guardar", vm.enviando, vm::guardar) },
-        dismissButton = { TextButton(onClick = vm::cerrarFormulario) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = vm::cerrarFormulario) { Text("Cancelar", color = ColorTinta) } },
     )
 }

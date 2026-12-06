@@ -1,6 +1,17 @@
 package mx.finanzasmart.app.metas.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.graphics.Color
+import mx.finanzasmart.app.compartido.ui.AnilloProgreso
+import mx.finanzasmart.app.compartido.ui.BotonAgregar
+import mx.finanzasmart.app.compartido.ui.ColorIngreso
+import mx.finanzasmart.app.compartido.ui.ColorMuted
+import mx.finanzasmart.app.compartido.ui.ColorOro
+import mx.finanzasmart.app.compartido.ui.ColorTinta
+import mx.finanzasmart.app.compartido.ui.Etiqueta
+import mx.finanzasmart.app.compartido.ui.Panel
+import mx.finanzasmart.app.compartido.ui.TituloSeccion
+import mx.finanzasmart.app.compartido.ui.TonoEtiqueta
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,15 +21,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -29,7 +33,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import mx.finanzasmart.app.compartido.ui.BarraAvance
@@ -53,25 +56,51 @@ fun PantallaMetas(vm: MetasViewModel, puedeEditar: Boolean) {
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            if (puedeEditar) FloatingActionButton(onClick = { vm.abrir(DialogoMeta.Nueva()) }) { Icon(Icons.Filled.Add, "Nueva meta") }
+            if (puedeEditar) BotonAgregar("Nueva meta") { vm.abrir(DialogoMeta.Nueva()) }
         },
     ) { relleno ->
         ContenidoCarga(vm.estado, vm::recargar) { metas ->
-            LazyColumn(Modifier.fillMaxSize().padding(relleno), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyColumn(
+                Modifier.fillMaxSize().padding(relleno),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item { TituloSeccion("Tus metas de ahorro") }
                 if (metas.isEmpty()) item { MensajeVacio("Define una meta de ahorro, por ejemplo un viaje o un fondo de emergencia.") }
                 items(metas, key = { it.id }) { meta ->
-                    Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(16.dp)) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text(meta.nombre, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                AssistChip(onClick = {}, label = { Text(meta.estado.lowercase().replaceFirstChar { it.uppercase() }) })
+                    Panel {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(meta.nombre, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            Etiqueta(
+                                meta.estado.lowercase().replaceFirstChar { it.uppercase() },
+                                when (meta.estado) {
+                                    "ACTIVA", "LOGRADA" -> TonoEtiqueta.EXITO
+                                    "PAUSADA" -> TonoEtiqueta.AVISO
+                                    else -> TonoEtiqueta.NEUTRO
+                                },
+                            )
+                        }
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            AnilloProgreso(meta.porcentaje, color = if (meta.porcentaje >= 100) ColorIngreso else ColorOro)
+                            Column(Modifier.weight(1f)) {
+                                Text(dinero(meta.aportado, meta.monedaCodigo), style = MaterialTheme.typography.titleLarge)
+                                Text("de ${dinero(meta.montoObjetivo, meta.monedaCodigo)}", color = ColorMuted, style = MaterialTheme.typography.bodyMedium)
                             }
-                            BarraAvance(meta.porcentaje, umbral = 101)
-                            Text("${dinero(meta.aportado, meta.monedaCodigo)} de ${dinero(meta.montoObjetivo, meta.monedaCodigo)} (${"%.0f".format(meta.porcentaje)} %)")
-                            meta.fechaLimite?.let { Text("Fecha límite: ${fechaCorta(it)} · faltan ${dinero(meta.restante, meta.monedaCodigo)}", style = MaterialTheme.typography.bodySmall) }
-                            if (puedeEditar && meta.estado == "ACTIVA") {
-                                OutlinedButton(onClick = { vm.abrir(DialogoMeta.Aportar(meta)) }, modifier = Modifier.padding(top = 8.dp)) { Text("Aportar") }
-                            }
+                        }
+                        BarraAvance(meta.porcentaje, umbral = 101, color = ColorOro)
+                        meta.fechaLimite?.let {
+                            Text(
+                                "Fecha límite: ${fechaCorta(it)} · faltan ${dinero(meta.restante, meta.monedaCodigo)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ColorMuted,
+                            )
+                        }
+                        if (puedeEditar && meta.estado == "ACTIVA") {
+                            BotonPrincipal("Aportar", false, { vm.abrir(DialogoMeta.Aportar(meta)) }, Modifier.padding(top = 6.dp))
                         }
                     }
                 }
@@ -82,6 +111,7 @@ fun PantallaMetas(vm: MetasViewModel, puedeEditar: Boolean) {
     val d = vm.dialogo ?: return
     AlertDialog(
         onDismissRequest = { vm.abrir(null) },
+        containerColor = Color.White,
         title = { Text(if (d is DialogoMeta.Aportar) "Aportar a «${d.meta.nombre}»" else "Nueva meta de ahorro") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -101,6 +131,6 @@ fun PantallaMetas(vm: MetasViewModel, puedeEditar: Boolean) {
             }
         },
         confirmButton = { BotonPrincipal("Guardar", vm.enviando, vm::guardar) },
-        dismissButton = { TextButton(onClick = { vm.abrir(null) }) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = { vm.abrir(null) }) { Text("Cancelar", color = ColorTinta) } },
     )
 }
