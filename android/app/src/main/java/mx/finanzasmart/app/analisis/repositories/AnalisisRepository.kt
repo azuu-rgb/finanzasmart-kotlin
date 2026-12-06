@@ -36,5 +36,5 @@ class AnalisisRepository(private val api: HttpClient) {
     suspend fun recomendaciones(espacioId: String): Recomendaciones =
         api.get("analisis/recomendaciones") { parameter("espacioId", espacioId) }.leer()
 
-    suspend fun descartar(id: String) = api.patch("analisis/recomendaciones/$id/descartar").exigirExito()
+    suspend fun descartar(id: String): Unit = api.patch("analisis/recomendaciones/$id/descartar").exigirExito()
 }

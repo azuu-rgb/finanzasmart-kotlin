@@ -28,7 +28,7 @@ class FamiliaRepository(private val api: HttpClient) {
     suspend fun invitar(id: String, correo: String, rol: String): InvitacionCreada =
         api.post("familias/$id/invitaciones") { setBody(CrearInvitacionPeticion(correo, rol)) }.leer()
 
-    suspend fun cancelarInvitacion(id: String, invitacionId: String) =
+    suspend fun cancelarInvitacion(id: String, invitacionId: String): Unit =
         api.post("familias/$id/invitaciones/$invitacionId/cancelar").exigirExito()
 
     suspend fun consultarInvitacion(token: String): ConsultaInvitacion = api.get("invitaciones/$token").leer()

@@ -32,13 +32,13 @@ class PerfilViewModel(private val repositorio: PerfilRepository, private val ses
         viewModelScope.launch { estado = cargar { repositorio.obtener() } }
     }
 
-    fun guardar(nombres: String, apellidos: String, telefono: String) = ejecutar {
+    fun guardar(nombres: String, apellidos: String, telefono: String): Unit = ejecutar {
         estado = EstadoCarga.Listo(repositorio.actualizar(ActualizarPerfilPeticion(nombres.trim(), apellidos.trim(), telefono.trim())))
         sesion.recargar()
         "Perfil actualizado."
     }
 
-    fun cambiarContrasena(actual: String, nueva: String) = ejecutar {
+    fun cambiarContrasena(actual: String, nueva: String): Unit = ejecutar {
         repositorio.cambiarContrasena(actual, nueva)
         "Contraseña actualizada. Las demás sesiones se cerraron."
     }

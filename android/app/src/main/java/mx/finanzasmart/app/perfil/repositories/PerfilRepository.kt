@@ -16,6 +16,6 @@ class PerfilRepository(private val api: HttpClient) {
 
     suspend fun actualizar(peticion: ActualizarPerfilPeticion): Perfil = api.patch("perfil") { setBody(peticion) }.leer()
 
-    suspend fun cambiarContrasena(actual: String, nueva: String) =
+    suspend fun cambiarContrasena(actual: String, nueva: String): Unit =
         api.post("perfil/contrasena") { setBody(CambiarContrasenaPeticion(actual, nueva)) }.exigirExito()
 }
