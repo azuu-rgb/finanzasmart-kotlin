@@ -1,5 +1,8 @@
 package mx.finanzasmart.app.metas.ui
 
+import mx.finanzasmart.app.compartido.ui.textoEstado
+import mx.finanzasmart.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.graphics.Color
 import mx.finanzasmart.app.compartido.ui.AnilloProgreso
@@ -56,7 +59,7 @@ fun PantallaMetas(vm: MetasViewModel, puedeEditar: Boolean) {
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            if (puedeEditar) BotonAgregar("Nueva meta") { vm.abrir(DialogoMeta.Nueva()) }
+            if (puedeEditar) BotonAgregar(stringResource(R.string.metas_nueva)) { vm.abrir(DialogoMeta.Nueva()) }
         },
     ) { relleno ->
         ContenidoCarga(vm.estado, vm::recargar) { metas ->
@@ -65,14 +68,14 @@ fun PantallaMetas(vm: MetasViewModel, puedeEditar: Boolean) {
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item { TituloSeccion("Tus metas de ahorro") }
-                if (metas.isEmpty()) item { MensajeVacio("Define una meta de ahorro, por ejemplo un viaje o un fondo de emergencia.") }
+                item { TituloSeccion(stringResource(R.string.metas_titulo)) }
+                if (metas.isEmpty()) item { MensajeVacio(stringResource(R.string.metas_vacio)) }
                 items(metas, key = { it.id }) { meta ->
                     Panel {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(meta.nombre, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                             Etiqueta(
-                                meta.estado.lowercase().replaceFirstChar { it.uppercase() },
+                                textoEstado(meta.estado),
                                 when (meta.estado) {
                                     "ACTIVA", "LOGRADA" -> TonoEtiqueta.EXITO
                                     "PAUSADA" -> TonoEtiqueta.AVISO
@@ -88,19 +91,19 @@ fun PantallaMetas(vm: MetasViewModel, puedeEditar: Boolean) {
                             AnilloProgreso(meta.porcentaje, color = if (meta.porcentaje >= 100) ColorIngreso else ColorOro)
                             Column(Modifier.weight(1f)) {
                                 Text(dinero(meta.aportado, meta.monedaCodigo), style = MaterialTheme.typography.titleLarge)
-                                Text("de ${dinero(meta.montoObjetivo, meta.monedaCodigo)}", color = ColorMuted, style = MaterialTheme.typography.bodyMedium)
+                                Text(stringResource(R.string.metas_de_objetivo, dinero(meta.montoObjetivo, meta.monedaCodigo)), color = ColorMuted, style = MaterialTheme.typography.bodyMedium)
                             }
                         }
                         BarraAvance(meta.porcentaje, umbral = 101, color = ColorOro)
                         meta.fechaLimite?.let {
                             Text(
-                                "Fecha límite: ${fechaCorta(it)} · faltan ${dinero(meta.restante, meta.monedaCodigo)}",
+                                stringResource(R.string.metas_fecha_limite_faltan, fechaCorta(it), dinero(meta.restante, meta.monedaCodigo)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = ColorMuted,
                             )
                         }
                         if (puedeEditar && meta.estado == "ACTIVA") {
-                            BotonPrincipal("Aportar", false, { vm.abrir(DialogoMeta.Aportar(meta)) }, Modifier.padding(top = 6.dp))
+                            BotonPrincipal(stringResource(R.string.aportar), false, { vm.abrir(DialogoMeta.Aportar(meta)) }, Modifier.padding(top = 6.dp))
                         }
                     }
                 }
@@ -112,25 +115,25 @@ fun PantallaMetas(vm: MetasViewModel, puedeEditar: Boolean) {
     AlertDialog(
         onDismissRequest = { vm.abrir(null) },
         containerColor = Color.White,
-        title = { Text(if (d is DialogoMeta.Aportar) "Aportar a «${d.meta.nombre}»" else "Nueva meta de ahorro") },
+        title = { Text(if (d is DialogoMeta.Aportar) stringResource(R.string.metas_aportar_a, d.meta.nombre) else stringResource(R.string.metas_nueva_titulo)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (d) {
                     is DialogoMeta.Nueva -> {
-                        CampoTexto(d.nombre, { vm.editarDialogo(d.copy(nombre = it)) }, "Nombre")
-                        CampoTexto(d.monto, { vm.editarDialogo(d.copy(monto = it)) }, "Monto objetivo", teclado = KeyboardType.Decimal)
-                        CampoTexto(d.fecha, { vm.editarDialogo(d.copy(fecha = it)) }, "Fecha límite (AAAA-MM-DD)")
+                        CampoTexto(d.nombre, { vm.editarDialogo(d.copy(nombre = it)) }, stringResource(R.string.campo_nombre))
+                        CampoTexto(d.monto, { vm.editarDialogo(d.copy(monto = it)) }, stringResource(R.string.campo_monto_objetivo), teclado = KeyboardType.Decimal)
+                        CampoTexto(d.fecha, { vm.editarDialogo(d.copy(fecha = it)) }, stringResource(R.string.campo_fecha_limite))
                     }
                     is DialogoMeta.Aportar -> {
-                        Text("Faltan ${dinero(d.meta.restante, d.meta.monedaCodigo)}")
-                        CampoTexto(d.monto, { vm.editarDialogo(d.copy(monto = it)) }, "Monto", teclado = KeyboardType.Decimal)
-                        CampoTexto(d.nota, { vm.editarDialogo(d.copy(nota = it)) }, "Nota (opcional)")
+                        Text(stringResource(R.string.metas_faltan, dinero(d.meta.restante, d.meta.monedaCodigo)))
+                        CampoTexto(d.monto, { vm.editarDialogo(d.copy(monto = it)) }, stringResource(R.string.campo_monto), teclado = KeyboardType.Decimal)
+                        CampoTexto(d.nota, { vm.editarDialogo(d.copy(nota = it)) }, stringResource(R.string.campo_nota_opcional))
                     }
                 }
                 TextoError(vm.error)
             }
         },
-        confirmButton = { BotonPrincipal("Guardar", vm.enviando, vm::guardar) },
-        dismissButton = { TextButton(onClick = { vm.abrir(null) }) { Text("Cancelar", color = ColorTinta) } },
+        confirmButton = { BotonPrincipal(stringResource(R.string.guardar), vm.enviando, vm::guardar) },
+        dismissButton = { TextButton(onClick = { vm.abrir(null) }) { Text(stringResource(R.string.cancelar), color = ColorTinta) } },
     )
 }

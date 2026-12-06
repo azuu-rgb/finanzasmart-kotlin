@@ -1,5 +1,7 @@
 package mx.finanzasmart.app.presupuestos.ui
 
+import mx.finanzasmart.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -68,7 +70,7 @@ fun PantallaPresupuestos(vm: PresupuestosViewModel, puedeEditar: Boolean, moneda
         // La barra superior e inferior ya las pone la pantalla principal.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
-            if (puedeEditar) BotonAgregar("Nuevo presupuesto", vm::abrirNuevo)
+            if (puedeEditar) BotonAgregar(stringResource(R.string.presupuestos_nuevo), vm::abrirNuevo)
         },
     ) { relleno ->
         Column(Modifier.fillMaxSize().padding(relleno)) {
@@ -82,22 +84,22 @@ fun PantallaPresupuestos(vm: PresupuestosViewModel, puedeEditar: Boolean, moneda
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                IconButton(onClick = { vm.moverPeriodo(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Mes anterior") }
-                Text("Periodo ${vm.periodo}", style = MaterialTheme.typography.titleMedium)
-                IconButton(onClick = { vm.moverPeriodo(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Mes siguiente") }
+                IconButton(onClick = { vm.moverPeriodo(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.mes_anterior)) }
+                Text(stringResource(R.string.presupuestos_periodo, vm.periodo), style = MaterialTheme.typography.titleMedium)
+                IconButton(onClick = { vm.moverPeriodo(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.mes_siguiente)) }
             }
             ContenidoCarga(vm.estado, vm::recargar) { lista ->
                 LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 88.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (lista.isEmpty()) {
-                        item { MensajeVacio("No hay presupuestos para este mes. Crea uno por categoría para recibir alertas.") }
+                        item { MensajeVacio(stringResource(R.string.presupuestos_vacio)) }
                     } else {
                         item {
                             val gastado = lista.sumOf { it.gastado }
                             val limite = lista.sumOf { it.limite }
                             PanelDestacado(Modifier.fillMaxWidth()) {
-                                Text("GASTADO ESTE MES", style = EstiloEtiqueta, color = ColorMenta)
+                                Text(stringResource(R.string.presupuestos_gastado_mes), style = EstiloEtiqueta, color = ColorMenta)
                                 Text(dinero(gastado, moneda), style = MaterialTheme.typography.headlineMedium, color = Color.White)
-                                Text("de ${dinero(limite, moneda)} presupuestados", style = MaterialTheme.typography.bodySmall, color = ColorGrisClaro)
+                                Text(stringResource(R.string.presupuestos_de_presupuestados, dinero(limite, moneda)), style = MaterialTheme.typography.bodySmall, color = ColorGrisClaro)
                                 BarraAvance(if (limite > 0) gastado / limite * 100 else 0.0)
                             }
                         }
@@ -106,7 +108,7 @@ fun PantallaPresupuestos(vm: PresupuestosViewModel, puedeEditar: Boolean, moneda
                             val segmentos = lista.mapIndexed { i, p -> SegmentoDona(p.categoriaNombre, p.gastado, colorSerie(i)) }
                             if (segmentos.any { it.valor > 0 }) {
                                 Panel {
-                                    Text("¿En qué se va tu dinero?", style = MaterialTheme.typography.titleMedium)
+                                    Text(stringResource(R.string.presupuestos_en_que_se_va), style = MaterialTheme.typography.titleMedium)
                                     BarraApilada(segmentos, Modifier.padding(vertical = 6.dp))
                                     Leyenda(segmentos.filter { it.valor > 0 }.map { "${it.etiqueta} · ${dinero(it.valor, moneda)}" to it.color })
                                 }
@@ -120,17 +122,17 @@ fun PantallaPresupuestos(vm: PresupuestosViewModel, puedeEditar: Boolean, moneda
                                 Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(color))
                                 Text(p.categoriaNombre, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                                 when {
-                                    p.porcentajeConsumo >= 100 -> Etiqueta("Excedido", TonoEtiqueta.ERROR)
-                                    p.porcentajeConsumo >= p.umbralAlertaPct -> Etiqueta("Cerca del límite", TonoEtiqueta.AVISO)
-                                    else -> Etiqueta("En orden", TonoEtiqueta.EXITO)
+                                    p.porcentajeConsumo >= 100 -> Etiqueta(stringResource(R.string.presupuesto_excedido), TonoEtiqueta.ERROR)
+                                    p.porcentajeConsumo >= p.umbralAlertaPct -> Etiqueta(stringResource(R.string.presupuesto_cerca_limite), TonoEtiqueta.AVISO)
+                                    else -> Etiqueta(stringResource(R.string.presupuesto_en_orden), TonoEtiqueta.EXITO)
                                 }
                             }
                             BarraAvance(p.porcentajeConsumo, p.umbralAlertaPct)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("${dinero(p.gastado, moneda)} de ${dinero(p.limite, moneda)}", style = MaterialTheme.typography.bodyMedium, color = ColorTexto2)
+                                Text(stringResource(R.string.monto_de_monto, dinero(p.gastado, moneda), dinero(p.limite, moneda)), style = MaterialTheme.typography.bodyMedium, color = ColorTexto2)
                                 Text("${"%.0f".format(p.porcentajeConsumo)} %", fontWeight = FontWeight.Bold)
                             }
-                            Text("Alerta al ${p.umbralAlertaPct} %", style = MaterialTheme.typography.bodySmall, color = ColorMuted)
+                            Text(stringResource(R.string.presupuesto_alerta_al, p.umbralAlertaPct), style = MaterialTheme.typography.bodySmall, color = ColorMuted)
                         }
                     }
                 }
@@ -141,18 +143,18 @@ fun PantallaPresupuestos(vm: PresupuestosViewModel, puedeEditar: Boolean, moneda
     AlertDialog(
         onDismissRequest = vm::cerrar,
         containerColor = Color.White,
-        title = { Text(if (f.editando != null) "Editar ${f.editando.categoriaNombre}" else "Nuevo presupuesto (${vm.periodo})") },
+        title = { Text(if (f.editando != null) stringResource(R.string.presupuestos_editar, f.editando.categoriaNombre) else stringResource(R.string.presupuestos_nuevo_periodo, vm.periodo)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (f.editando == null) {
-                    Selector("Categoría de gasto", vm.categorias, f.categoria, { it.nombre }, { c -> vm.editar { copy(categoria = c) } })
+                    Selector(stringResource(R.string.campo_categoria_gasto), vm.categorias, f.categoria, { it.nombre }, { c -> vm.editar { copy(categoria = c) } })
                 }
-                CampoTexto(f.limite, { v -> vm.editar { copy(limite = v) } }, "Límite mensual", teclado = KeyboardType.Decimal)
-                CampoTexto(f.umbral, { v -> vm.editar { copy(umbral = v.filter(Char::isDigit).take(3)) } }, "Avisarme al (%)", teclado = KeyboardType.Number)
+                CampoTexto(f.limite, { v -> vm.editar { copy(limite = v) } }, stringResource(R.string.campo_limite_mensual), teclado = KeyboardType.Decimal)
+                CampoTexto(f.umbral, { v -> vm.editar { copy(umbral = v.filter(Char::isDigit).take(3)) } }, stringResource(R.string.campo_avisarme_al), teclado = KeyboardType.Number)
                 TextoError(vm.error)
             }
         },
-        confirmButton = { BotonPrincipal("Guardar", vm.enviando, vm::guardar) },
-        dismissButton = { TextButton(onClick = vm::cerrar) { Text("Cancelar", color = ColorTinta) } },
+        confirmButton = { BotonPrincipal(stringResource(R.string.guardar), vm.enviando, vm::guardar) },
+        dismissButton = { TextButton(onClick = vm::cerrar) { Text(stringResource(R.string.cancelar), color = ColorTinta) } },
     )
 }

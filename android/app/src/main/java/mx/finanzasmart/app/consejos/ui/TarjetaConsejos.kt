@@ -1,5 +1,7 @@
 package mx.finanzasmart.app.consejos.ui
 
+import mx.finanzasmart.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,8 +45,8 @@ fun TarjetaConsejos(vm: ConsejosViewModel, moneda: String) {
             Box(Modifier.size(36.dp).clip(CircleShape).background(ColorOroFondo), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.AutoAwesome, null, tint = ColorOroTexto, modifier = Modifier.size(20.dp))
             }
-            Text("Consejos de ahorro", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 10.dp).weight(1f))
-            IconButton(onClick = vm::recargar) { Icon(Icons.Filled.Refresh, "Actualizar", tint = ColorMuted) }
+            Text(stringResource(R.string.consejos_titulo), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 10.dp).weight(1f))
+            IconButton(onClick = vm::recargar) { Icon(Icons.Filled.Refresh, stringResource(R.string.actualizar), tint = ColorMuted) }
         }
         when (val e = vm.estado) {
             EstadoCarga.Cargando -> CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally), color = ColorOro)
@@ -52,16 +54,16 @@ fun TarjetaConsejos(vm: ConsejosViewModel, moneda: String) {
             is EstadoCarga.Listo -> {
                 val r = e.datos
                 if (r.origen != null) {
-                    Etiqueta(if (r.origen == "IA") "Con IA" else "Con reglas", if (r.origen == "IA") TonoEtiqueta.AVISO else TonoEtiqueta.NEUTRO)
+                    Etiqueta(stringResource(if (r.origen == "IA") R.string.consejos_con_ia else R.string.consejos_con_reglas), if (r.origen == "IA") TonoEtiqueta.AVISO else TonoEtiqueta.NEUTRO)
                 }
-                if (!r.disponible) Text(r.mensaje ?: "Registra más movimientos para recibir consejos.", color = ColorTexto2)
+                if (!r.disponible) Text(r.mensaje ?: stringResource(R.string.consejos_sin_datos), color = ColorTexto2)
                 r.consejos.forEachIndexed { i, c ->
                     if (i > 0) Separador()
                     Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(c.titulo, fontWeight = FontWeight.Bold)
                         Text(c.mensaje, style = MaterialTheme.typography.bodyMedium, color = ColorTexto2)
                         c.ahorroMensualEstimado?.let {
-                            Text("Ahorro estimado: ${dinero(it, moneda)} al mes", style = MaterialTheme.typography.bodySmall, color = ColorIngreso, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.consejos_ahorro_estimado, dinero(it, moneda)), style = MaterialTheme.typography.bodySmall, color = ColorIngreso, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

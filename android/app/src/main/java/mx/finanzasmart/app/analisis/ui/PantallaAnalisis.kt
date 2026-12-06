@@ -1,5 +1,7 @@
 package mx.finanzasmart.app.analisis.ui
 
+import mx.finanzasmart.app.R
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -65,7 +67,7 @@ fun PantallaAnalisis(vm: AnalisisViewModel, consejos: ConsejosViewModel, moneda:
                     putExtra(Intent.EXTRA_SUBJECT, archivo.nombreArchivo)
                     putExtra(Intent.EXTRA_TEXT, archivo.contenido)
                 }
-                contexto.startActivity(Intent.createChooser(envio, "Compartir reporte"))
+                contexto.startActivity(Intent.createChooser(envio, contexto.getString(R.string.compartir_reporte)))
                 vm.csv = null
             },
             alCerrar = { vm.csv = null },
@@ -79,20 +81,20 @@ fun PantallaAnalisis(vm: AnalisisViewModel, consejos: ConsejosViewModel, moneda:
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val categorias = datos.categorias.categorias
                 PanelDestacado(Modifier.fillMaxWidth()) {
-                    Text(if (vm.tipo == "GASTO") "GASTOS DEL MES" else "INGRESOS DEL MES", style = EstiloEtiqueta, color = ColorMenta)
+                    Text(stringResource(if (vm.tipo == "GASTO") R.string.analisis_gastos_mes else R.string.analisis_ingresos_mes), style = EstiloEtiqueta, color = ColorMenta)
                     Text(dinero(datos.categorias.total, moneda), style = MaterialTheme.typography.headlineMedium, color = Color.White)
-                    Text("${categorias.size} categorías", style = MaterialTheme.typography.bodySmall, color = ColorGrisClaro)
+                    Text(stringResource(R.string.analisis_n_categorias, categorias.size), style = MaterialTheme.typography.bodySmall, color = ColorGrisClaro)
                 }
 
                 // Reparto por categoría: dona + leyenda + barras.
                 Panel {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(vm.tipo == "GASTO", { vm.cambiarTipo("GASTO") }, { Text("Gastos") })
-                        FilterChip(vm.tipo == "INGRESO", { vm.cambiarTipo("INGRESO") }, { Text("Ingresos") })
+                        FilterChip(vm.tipo == "GASTO", { vm.cambiarTipo("GASTO") }, { Text(stringResource(R.string.gastos)) })
+                        FilterChip(vm.tipo == "INGRESO", { vm.cambiarTipo("INGRESO") }, { Text(stringResource(R.string.ingresos)) })
                     }
-                    Text("Por categoría", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
+                    Text(stringResource(R.string.analisis_por_categoria), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
                     if (categorias.isEmpty()) {
-                        Text("Sin movimientos este mes.", color = ColorMuted)
+                        Text(stringResource(R.string.analisis_sin_movimientos), color = ColorMuted)
                     } else {
                         val segmentos = categorias.mapIndexed { i, c -> SegmentoDona(c.categoriaNombre, c.total, colorSerie(i)) }
                         Row(
@@ -115,43 +117,43 @@ fun PantallaAnalisis(vm: AnalisisViewModel, consejos: ConsejosViewModel, moneda:
                         }
                         BarraAvance(c.porcentaje, color = colorSerie(i))
                     }
-                    BotonSecundario("Ver y exportar reporte", vm::exportar, Modifier.fillMaxWidth().padding(top = 8.dp))
+                    BotonSecundario(stringResource(R.string.analisis_exportar), vm::exportar, Modifier.fillMaxWidth().padding(top = 8.dp))
                 }
 
                 // Gasto mensual: histórico (barras sólidas) + proyección (punteadas) y promedio.
                 Panel {
-                    Text("Gasto mensual y proyección", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.analisis_gasto_proyeccion), style = MaterialTheme.typography.titleMedium)
                     val p = datos.proyeccion
                     if (!p.disponible) {
-                        Text(p.mensaje ?: "Aún no hay suficiente historial.", color = ColorTexto2)
+                        Text(p.mensaje ?: stringResource(R.string.analisis_sin_historial), color = ColorTexto2)
                     } else {
                         val barras = p.historico.takeLast(6).map { BarraMes(mesCorto(it.mes), it.gasto) } +
                             p.proyeccion.map { BarraMes(mesCorto(it.mes), it.gastoProyectado, estimada = true) }
                         if (barras.isNotEmpty()) {
                             GraficaBarras(barras, Modifier.padding(top = 8.dp), promedio = p.promedioMensual)
                             Leyenda(
-                                listOf("Real" to ColorTinta, "Proyectado" to ColorOro) +
-                                    (if (p.promedioMensual != null) listOf("Promedio" to ColorOroTexto) else emptyList()),
+                                listOf(stringResource(R.string.analisis_real) to ColorTinta, stringResource(R.string.analisis_proyectado) to ColorOro) +
+                                    (if (p.promedioMensual != null) listOf(stringResource(R.string.analisis_promedio) to ColorOroTexto) else emptyList()),
                                 Modifier.padding(top = 4.dp),
                             )
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            p.promedioMensual?.let { Dato("Promedio mensual", dinero(it, moneda), Modifier.weight(1f)) }
+                            p.promedioMensual?.let { Dato(stringResource(R.string.analisis_promedio_mensual), dinero(it, moneda), Modifier.weight(1f)) }
                             p.proyeccion.firstOrNull()?.let {
-                                Dato("Próximo mes", dinero(it.gastoProyectado, moneda), Modifier.weight(1f), color = ColorGasto)
+                                Dato(stringResource(R.string.analisis_proximo_mes), dinero(it.gastoProyectado, moneda), Modifier.weight(1f), color = ColorGasto)
                             }
                         }
                         p.resumen?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = ColorMuted, modifier = Modifier.padding(top = 4.dp)) }
                     }
                 }
 
-                TituloSeccion("Recomendaciones")
-                if (datos.recomendaciones.isEmpty()) Text(datos.mensajeRecomendaciones ?: "Sin recomendaciones por ahora.", color = ColorMuted)
+                TituloSeccion(stringResource(R.string.analisis_recomendaciones))
+                if (datos.recomendaciones.isEmpty()) Text(datos.mensajeRecomendaciones ?: stringResource(R.string.analisis_sin_recomendaciones), color = ColorMuted)
                 datos.recomendaciones.forEach { r ->
                     val (acento, tono, nombre) = when (r.severidad) {
-                        "CRITICA" -> Triple(ColorGasto, TonoEtiqueta.ERROR, "Crítica")
-                        "AVISO" -> Triple(ColorOro, TonoEtiqueta.AVISO, "Aviso")
-                        else -> Triple(ColorMuted, TonoEtiqueta.NEUTRO, "Info")
+                        "CRITICA" -> Triple(ColorGasto, TonoEtiqueta.ERROR, stringResource(R.string.prioridad_critica))
+                        "AVISO" -> Triple(ColorOro, TonoEtiqueta.AVISO, stringResource(R.string.prioridad_aviso))
+                        else -> Triple(ColorMuted, TonoEtiqueta.NEUTRO, stringResource(R.string.prioridad_info))
                     }
                     Panel(acento = acento) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -160,7 +162,7 @@ fun PantallaAnalisis(vm: AnalisisViewModel, consejos: ConsejosViewModel, moneda:
                         }
                         Text(r.mensaje, style = MaterialTheme.typography.bodyMedium, color = ColorTexto2)
                         TextButton(onClick = { vm.descartar(r) }, modifier = Modifier.align(Alignment.End)) {
-                            Text("Descartar", color = ColorOroTexto, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.descartar), color = ColorOroTexto, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

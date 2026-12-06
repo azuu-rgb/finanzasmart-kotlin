@@ -1,5 +1,7 @@
 package mx.finanzasmart.app.compartido.ui
 
+import mx.finanzasmart.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -86,7 +88,7 @@ fun PantallaError(mensaje: String, alReintentar: () -> Unit) {
             Icon(Icons.Outlined.CloudOff, null, tint = ColorGasto, modifier = Modifier.size(32.dp))
         }
         Text(mensaje, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 16.dp))
-        BotonSecundario("Reintentar", alReintentar, Modifier.padding(top = 16.dp))
+        BotonSecundario(stringResource(R.string.reintentar), alReintentar, Modifier.padding(top = 16.dp))
     }
 }
 
@@ -390,7 +392,7 @@ fun IconoMovimiento(esIngreso: Boolean) {
     ) {
         Icon(
             if (esIngreso) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown,
-            if (esIngreso) "Ingreso" else "Gasto",
+            stringResource(if (esIngreso) R.string.ingreso else R.string.gasto),
             tint = if (esIngreso) ColorIngreso else ColorGasto,
             modifier = Modifier.size(20.dp),
         )
@@ -455,7 +457,7 @@ fun DialogoConfirmar(titulo: String, mensaje: String, alConfirmar: () -> Unit, a
         containerColor = Color.White,
         title = { Text(titulo, fontWeight = FontWeight.Bold) },
         text = { Text(mensaje, color = ColorTexto2) },
-        confirmButton = { TextButton(onClick = { alConfirmar(); alCerrar() }) { Text("Confirmar", color = ColorGasto, fontWeight = FontWeight.Bold) } },
-        dismissButton = { TextButton(onClick = alCerrar) { Text("Cancelar", color = ColorTinta) } },
+        confirmButton = { TextButton(onClick = { alConfirmar(); alCerrar() }) { Text(stringResource(R.string.confirmar), color = ColorGasto, fontWeight = FontWeight.Bold) } },
+        dismissButton = { TextButton(onClick = alCerrar) { Text(stringResource(R.string.cancelar), color = ColorTinta) } },
     )
 }

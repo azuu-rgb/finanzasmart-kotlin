@@ -1,5 +1,7 @@
 package mx.finanzasmart.app.notificaciones.ui
 
+import mx.finanzasmart.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,8 +47,8 @@ fun PantallaNotificaciones(vm: NotificacionesViewModel) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item { TituloSeccion("Notificaciones") }
-            if (datos.items.isEmpty()) item { MensajeVacio("No tienes notificaciones.") }
+            item { TituloSeccion(stringResource(R.string.notificaciones)) }
+            if (datos.items.isEmpty()) item { MensajeVacio(stringResource(R.string.notificaciones_vacio)) }
             items(datos.items, key = { it.id }) { n ->
                 // Las no leídas llevan franja dorada, como en el sitio web.
                 Panel(Modifier.clickable { vm.marcarLeida(n) }, acento = if (n.leida) null else ColorOro, relleno = 14.dp) {
@@ -57,7 +59,7 @@ fun PantallaNotificaciones(vm: NotificacionesViewModel) {
                         ) {
                             Icon(
                                 if (n.leida) Icons.Outlined.Notifications else Icons.Filled.Notifications,
-                                if (n.leida) null else "No leída",
+                                if (n.leida) null else stringResource(R.string.notificacion_no_leida),
                                 tint = if (n.leida) ColorMuted else ColorOroTexto,
                                 modifier = Modifier.size(20.dp),
                             )

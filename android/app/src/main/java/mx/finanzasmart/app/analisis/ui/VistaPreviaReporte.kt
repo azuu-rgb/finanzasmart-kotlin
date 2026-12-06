@@ -1,5 +1,7 @@
 package mx.finanzasmart.app.analisis.ui
 
+import mx.finanzasmart.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -58,11 +60,11 @@ fun VistaPreviaReporte(archivo: ArchivoCsv, alCompartir: () -> Unit, alCerrar: (
                 Icon(Icons.Outlined.Description, null, tint = ColorOroTexto)
             }
         },
-        title = { Text("Vista previa del reporte", fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(R.string.reporte_vista_previa), fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(archivo.nombreArchivo, style = MaterialTheme.typography.bodySmall, color = ColorMuted)
-                Text("${cuerpo.size} filas · ${encabezado.size} columnas", style = MaterialTheme.typography.labelMedium, color = ColorTinta)
+                Text(stringResource(R.string.reporte_filas_columnas, cuerpo.size, encabezado.size), style = MaterialTheme.typography.labelMedium, color = ColorTinta)
                 Box(
                     Modifier
                         .heightIn(max = 320.dp)
@@ -79,7 +81,7 @@ fun VistaPreviaReporte(archivo: ArchivoCsv, alCompartir: () -> Unit, alCerrar: (
                     }
                 }
                 if (cuerpo.size > FILAS_VISTA_PREVIA) {
-                    Text("…y ${cuerpo.size - FILAS_VISTA_PREVIA} filas más en el archivo.", style = MaterialTheme.typography.bodySmall, color = ColorMuted)
+                    Text(stringResource(R.string.reporte_filas_mas, cuerpo.size - FILAS_VISTA_PREVIA), style = MaterialTheme.typography.bodySmall, color = ColorMuted)
                 }
             }
         },
@@ -88,9 +90,9 @@ fun VistaPreviaReporte(archivo: ArchivoCsv, alCompartir: () -> Unit, alCerrar: (
                 onClick = alCompartir,
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = ColorOro, contentColor = ColorTinta),
-            ) { Text("Compartir", fontWeight = FontWeight.Bold) }
+            ) { Text(stringResource(R.string.compartir), fontWeight = FontWeight.Bold) }
         },
-        dismissButton = { TextButton(onClick = alCerrar) { Text("Cerrar", color = ColorTinta) } },
+        dismissButton = { TextButton(onClick = alCerrar) { Text(stringResource(R.string.cerrar), color = ColorTinta) } },
     )
 }
 

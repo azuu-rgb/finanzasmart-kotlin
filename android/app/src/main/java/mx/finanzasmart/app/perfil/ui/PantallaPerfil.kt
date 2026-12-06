@@ -1,5 +1,7 @@
 package mx.finanzasmart.app.perfil.ui
 
+import mx.finanzasmart.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,7 +51,7 @@ fun PantallaPerfil(vm: PerfilViewModel) {
                     Column(Modifier.padding(start = 14.dp)) {
                         Text("${perfil.nombres} ${perfil.apellidos}", style = MaterialTheme.typography.titleLarge, color = Color.White)
                         Text(perfil.correo, style = MaterialTheme.typography.bodyMedium, color = ColorGrisClaro)
-                        Text("Moneda: ${perfil.monedaCodigo}", style = MaterialTheme.typography.bodySmall, color = ColorGrisClaro)
+                        Text(stringResource(R.string.perfil_moneda, perfil.monedaCodigo), style = MaterialTheme.typography.bodySmall, color = ColorGrisClaro)
                     }
                 }
             }
@@ -57,21 +59,21 @@ fun PantallaPerfil(vm: PerfilViewModel) {
             TextoError(vm.error)
 
             Panel {
-                Text("Datos personales", style = MaterialTheme.typography.titleMedium)
-                CampoTexto(nombres, { nombres = it }, "Nombre(s)")
-                CampoTexto(apellidos, { apellidos = it }, "Apellidos")
-                CampoTexto(telefono, { telefono = it }, "Teléfono", teclado = KeyboardType.Phone)
-                BotonPrincipal("Guardar cambios", vm.enviando, { vm.guardar(nombres, apellidos, telefono) })
+                Text(stringResource(R.string.perfil_datos_personales), style = MaterialTheme.typography.titleMedium)
+                CampoTexto(nombres, { nombres = it }, stringResource(R.string.campo_nombres))
+                CampoTexto(apellidos, { apellidos = it }, stringResource(R.string.campo_apellidos))
+                CampoTexto(telefono, { telefono = it }, stringResource(R.string.campo_telefono), teclado = KeyboardType.Phone)
+                BotonPrincipal(stringResource(R.string.guardar_cambios), vm.enviando, { vm.guardar(nombres, apellidos, telefono) })
             }
 
             Panel {
-                Text("Cambiar contraseña", style = MaterialTheme.typography.titleMedium)
-                CampoTexto(actual, { actual = it }, "Contraseña actual", contrasena = true)
-                CampoTexto(nueva, { nueva = it }, "Nueva contraseña", contrasena = true)
-                BotonPrincipal("Cambiar contraseña", vm.enviando, { vm.cambiarContrasena(actual, nueva); actual = ""; nueva = "" })
+                Text(stringResource(R.string.cambiar_contrasena), style = MaterialTheme.typography.titleMedium)
+                CampoTexto(actual, { actual = it }, stringResource(R.string.contrasena_actual), contrasena = true)
+                CampoTexto(nueva, { nueva = it }, stringResource(R.string.contrasena_nueva), contrasena = true)
+                BotonPrincipal(stringResource(R.string.cambiar_contrasena), vm.enviando, { vm.cambiarContrasena(actual, nueva); actual = ""; nueva = "" })
             }
 
-            BotonSecundario("Cerrar sesión", vm::cerrarSesion, Modifier.fillMaxWidth().padding(top = 8.dp), peligro = true)
+            BotonSecundario(stringResource(R.string.cerrar_sesion), vm::cerrarSesion, Modifier.fillMaxWidth().padding(top = 8.dp), peligro = true)
         }
     }
 }
