@@ -4,6 +4,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import mx.finanzasmart.app.compartido.cache.CacheOffline
+import mx.finanzasmart.app.compartido.cache.obtener
 import mx.finanzasmart.app.compartido.red.exigirExito
 import mx.finanzasmart.app.compartido.red.leer
 import mx.finanzasmart.app.familia.entities.ConsultaInvitacion
@@ -16,14 +18,15 @@ import mx.finanzasmart.app.familia.entities.ResumenFamiliar
 import mx.finanzasmart.app.familia.entities.UnionFamilia
 import mx.finanzasmart.app.familia.entities.UnirseFamiliaPeticion
 
-class FamiliaRepository(private val api: HttpClient) {
+class FamiliaRepository(private val api: HttpClient, private val cache: CacheOffline) {
     suspend fun crear(nombre: String): FamiliaCreada = api.post("familias") { setBody(CrearFamiliaPeticion(nombre)) }.leer()
 
     suspend fun unirse(codigo: String): UnionFamilia = api.post("familias/unirse") { setBody(UnirseFamiliaPeticion(codigo)) }.leer()
 
-    suspend fun detalle(id: String): Familia = api.get("familias/$id").leer()
+    suspend fun detalle(id: String): Familia = cache.obtener("familia:$id") { api.get("familias/$id").leer() }
 
-    suspend fun resumen(id: String): ResumenFamiliar = api.get("familias/$id/resumen").leer()
+    suspend fun resumen(id: String): ResumenFamiliar =
+        cache.obtener("familia-resumen:$id") { api.get("familias/$id/resumen").leer() }
 
     suspend fun invitar(id: String, correo: String, rol: String): InvitacionCreada =
         api.post("familias/$id/invitaciones") { setBody(CrearInvitacionPeticion(correo, rol)) }.leer()

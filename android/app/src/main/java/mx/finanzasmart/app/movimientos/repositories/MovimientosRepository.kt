@@ -7,6 +7,8 @@ import io.ktor.client.request.parameter
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import mx.finanzasmart.app.compartido.cache.CacheOffline
+import mx.finanzasmart.app.compartido.cache.obtener
 import mx.finanzasmart.app.compartido.red.leer
 import mx.finanzasmart.app.movimientos.entities.ActualizarMovimientoPeticion
 import mx.finanzasmart.app.movimientos.entities.Categoria
@@ -16,15 +18,17 @@ import mx.finanzasmart.app.movimientos.entities.Movimiento
 import mx.finanzasmart.app.movimientos.entities.MovimientoEliminado
 import mx.finanzasmart.app.movimientos.entities.PaginaMovimientos
 
-class MovimientosRepository(private val api: HttpClient) {
+class MovimientosRepository(private val api: HttpClient, private val cache: CacheOffline) {
 
     suspend fun listar(espacioId: String, tipo: String? = null, pagina: Int = 1, limite: Int = 50): PaginaMovimientos =
-        api.get("movimientos") {
-            parameter("espacioId", espacioId)
-            parameter("tipo", tipo)
-            parameter("pagina", pagina)
-            parameter("limite", limite)
-        }.leer()
+        cache.obtener("movimientos:$espacioId:$tipo:$pagina:$limite") {
+            api.get("movimientos") {
+                parameter("espacioId", espacioId)
+                parameter("tipo", tipo)
+                parameter("pagina", pagina)
+                parameter("limite", limite)
+            }.leer()
+        }
 
     suspend fun crear(peticion: CrearMovimientoPeticion): Movimiento =
         api.post("movimientos") { setBody(peticion) }.leer()
@@ -36,11 +40,15 @@ class MovimientosRepository(private val api: HttpClient) {
         api.delete("movimientos/$id").leer()
 
     suspend fun cuentas(espacioId: String): List<Cuenta> =
-        api.get("cuentas") { parameter("espacioId", espacioId) }.leer()
+        cache.obtener("cuentas:$espacioId") {
+            api.get("cuentas") { parameter("espacioId", espacioId) }.leer()
+        }
 
     suspend fun categorias(espacioId: String, tipo: String): List<Categoria> =
-        api.get("categorias") {
-            parameter("espacioId", espacioId)
-            parameter("tipo", tipo)
-        }.leer()
+        cache.obtener("categorias:$espacioId:$tipo") {
+            api.get("categorias") {
+                parameter("espacioId", espacioId)
+                parameter("tipo", tipo)
+            }.leer()
+        }
 }
