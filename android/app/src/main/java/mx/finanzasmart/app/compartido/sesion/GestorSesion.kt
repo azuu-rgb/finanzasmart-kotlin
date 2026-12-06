@@ -68,7 +68,7 @@ class GestorSesion(
 
     /** Llamado por el cliente HTTP cuando el refresh token ya no es válido. */
     suspend fun cerrarLocal() {
-        almacen.limpiar()
+        autenticacion.olvidarSesionLocal()
         _estado.value = EstadoSesion.SinSesion
     }
 }

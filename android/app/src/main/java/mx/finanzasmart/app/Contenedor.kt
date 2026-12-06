@@ -6,6 +6,8 @@ import mx.finanzasmart.app.analisis.repositories.AnalisisRepository
 import mx.finanzasmart.app.analisis.services.AnalisisService
 import mx.finanzasmart.app.autenticacion.repositories.AutenticacionRepository
 import mx.finanzasmart.app.autenticacion.services.AutenticacionService
+import mx.finanzasmart.app.compartido.cache.BaseDatosLocal
+import mx.finanzasmart.app.compartido.cache.CacheOffline
 import mx.finanzasmart.app.compartido.red.crearClienteApi
 import mx.finanzasmart.app.compartido.sesion.AlmacenSesion
 import mx.finanzasmart.app.compartido.sesion.GestorSesion
@@ -26,23 +28,26 @@ import mx.finanzasmart.app.presupuestos.services.PresupuestosService
 
 /**
  * Inyección de dependencias manual.
- * Flujo de cada funcionalidad: UI -> ViewModel -> Service -> Repository -> API.
+ * Flujo de cada funcionalidad: UI -> ViewModel -> Service -> Repository -> API (caché Room sin conexión).
  */
 class Contenedor(context: Context) {
     val almacen: AlmacenSesion = AlmacenSesion(context)
 
     private val api: HttpClient = crearClienteApi(BuildConfig.API_URL, almacen) { gestorSesion.cerrarLocal() }
 
-    // Repositories: acceso al API REST.
-    private val autenticacionRepository: AutenticacionRepository = AutenticacionRepository(api, almacen)
-    private val movimientosRepository: MovimientosRepository = MovimientosRepository(api)
-    private val presupuestosRepository: PresupuestosRepository = PresupuestosRepository(api)
-    private val metasRepository: MetasRepository = MetasRepository(api)
-    private val familiaRepository: FamiliaRepository = FamiliaRepository(api)
-    private val notificacionesRepository: NotificacionesRepository = NotificacionesRepository(api)
-    private val analisisRepository: AnalisisRepository = AnalisisRepository(api)
-    private val consejosRepository: ConsejosRepository = ConsejosRepository(api)
-    private val perfilRepository: PerfilRepository = PerfilRepository(api)
+    // Caché local con Room: guarda la última respuesta de cada consulta para usarla sin conexión.
+    private val cache: CacheOffline = CacheOffline(BaseDatosLocal.crear(context).respuestas())
+
+    // Repositories: acceso al API REST (con respaldo en la caché local).
+    private val autenticacionRepository: AutenticacionRepository = AutenticacionRepository(api, almacen, cache)
+    private val movimientosRepository: MovimientosRepository = MovimientosRepository(api, cache)
+    private val presupuestosRepository: PresupuestosRepository = PresupuestosRepository(api, cache)
+    private val metasRepository: MetasRepository = MetasRepository(api, cache)
+    private val familiaRepository: FamiliaRepository = FamiliaRepository(api, cache)
+    private val notificacionesRepository: NotificacionesRepository = NotificacionesRepository(api, cache)
+    private val analisisRepository: AnalisisRepository = AnalisisRepository(api, cache)
+    private val consejosRepository: ConsejosRepository = ConsejosRepository(api, cache)
+    private val perfilRepository: PerfilRepository = PerfilRepository(api, cache)
 
     val gestorSesion: GestorSesion = GestorSesion(autenticacionRepository, almacen)
 

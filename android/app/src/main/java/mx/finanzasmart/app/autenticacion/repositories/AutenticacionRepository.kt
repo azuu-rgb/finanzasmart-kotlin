@@ -13,11 +13,17 @@ import mx.finanzasmart.app.autenticacion.entities.RegistroPeticion
 import mx.finanzasmart.app.autenticacion.entities.RegistroRespuesta
 import mx.finanzasmart.app.autenticacion.entities.SesionRespuesta
 import mx.finanzasmart.app.autenticacion.entities.VerificarPeticion
+import mx.finanzasmart.app.compartido.cache.CacheOffline
+import mx.finanzasmart.app.compartido.cache.obtener
 import mx.finanzasmart.app.compartido.red.RefreshPeticion
 import mx.finanzasmart.app.compartido.red.leer
 import mx.finanzasmart.app.compartido.sesion.AlmacenSesion
 
-class AutenticacionRepository(private val api: HttpClient, private val almacen: AlmacenSesion) {
+class AutenticacionRepository(
+    private val api: HttpClient,
+    private val almacen: AlmacenSesion,
+    private val cache: CacheOffline,
+) {
 
     suspend fun login(correo: String, password: String): SesionRespuesta =
         api.post("auth/login") { setBody(LoginPeticion(correo.trim(), password)) }.leer<SesionRespuesta>().also { guardar(it) }
@@ -32,15 +38,22 @@ class AutenticacionRepository(private val api: HttpClient, private val almacen: 
         api.post("auth/reenviar-codigo") { setBody(CorreoPeticion(correo)) }.leer<Map<String, String>>()
     }
 
-    suspend fun contexto(): Contexto = api.get("auth/yo").leer()
+    /** Con la caché, la app abre sin conexión con la última sesión conocida. */
+    suspend fun contexto(): Contexto = cache.obtener("auth-yo") { api.get("auth/yo").leer() }
 
     suspend fun haySesionGuardada(): Boolean = almacen.refreshToken() != null
 
     suspend fun cerrarSesion() {
         val refresh = almacen.refreshToken()
         if (refresh != null) runCatching { api.post("auth/logout") { setBody(RefreshPeticion(refresh)) } }
-        almacen.limpiar()
+        olvidarSesionLocal()
         api.authProviders.filterIsInstance<BearerAuthProvider>().forEach { it.clearToken() }
+    }
+
+    /** Borra tokens y datos en caché del dispositivo (cierre de sesión o refresh token vencido). */
+    suspend fun olvidarSesionLocal() {
+        almacen.limpiar()
+        cache.limpiar()
     }
 
     private suspend fun guardar(sesion: SesionRespuesta) {
