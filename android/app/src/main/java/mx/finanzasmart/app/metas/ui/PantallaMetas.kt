@@ -1,6 +1,7 @@
 package mx.finanzasmart.app.metas.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -48,6 +49,8 @@ fun PantallaMetas(vm: MetasViewModel, puedeEditar: Boolean) {
     LaunchedEffect(vm.aviso) { vm.aviso?.let { snackbar.showSnackbar(it); vm.aviso = null } }
 
     Scaffold(
+        // La barra superior e inferior ya las pone la pantalla principal.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (puedeEditar) FloatingActionButton(onClick = { vm.abrir(DialogoMeta.Nueva()) }) { Icon(Icons.Filled.Add, "Nueva meta") }

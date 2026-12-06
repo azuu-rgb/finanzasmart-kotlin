@@ -1,6 +1,7 @@
 package mx.finanzasmart.app.movimientos.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,6 +62,8 @@ fun PantallaMovimientos(vm: MovimientosViewModel, puedeEditar: Boolean) {
     }
 
     Scaffold(
+        // La barra superior e inferior ya las pone la pantalla principal.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (puedeEditar) FloatingActionButton(onClick = vm::abrirFormulario) { Icon(Icons.Filled.Add, "Nuevo movimiento") }
