@@ -139,4 +139,4 @@ git tag v1.0.0 && git push origin v1.0.0
 ## Documentación adicional
 
 - [Uso de IA en el desarrollo](docs/uso-de-ia.md)
-- [Guion de la exposición y la demo](docs/guion-exposicion.md)
+- [Presentación de la exposición](docs/presentacion.html)
