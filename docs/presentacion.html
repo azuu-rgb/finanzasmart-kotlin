@@ -77,7 +77,13 @@ h2{font-size:62px;line-height:1.08;font-weight:800;letter-spacing:-1.5px;margin-
 
 .logo{display:flex;align-items:center;gap:18px}
 .logo .marca{width:var(--t,64px);height:var(--t,64px);border-radius:calc(var(--t,64px)*.27);background:var(--degradado-oro);
-  display:grid;place-items:center;color:#fff;font-weight:800;font-size:calc(var(--t,64px)*.42);box-shadow:0 10px 30px rgba(185,138,62,.35)}
+  display:grid;place-items:center;box-shadow:0 10px 30px rgba(185,138,62,.35)}
+.marca svg{width:100%;height:100%;fill:#fff;display:block}
+.marca rect{transform-box:fill-box;transform-origin:50% 100%}
+.slide.activa .logo .marca rect{animation:crecerBarra .7s var(--ease) both;animation-delay:calc(var(--i,0) * 120ms + 450ms)}
+.slide.activa .logo .marca rect:nth-child(2){animation-delay:calc(var(--i,0) * 120ms + 560ms)}
+.slide.activa .logo .marca rect:nth-child(3){animation-delay:calc(var(--i,0) * 120ms + 670ms)}
+@keyframes crecerBarra{0%{transform:scaleY(0)}70%{transform:scaleY(1.12)}100%{transform:scaleY(1)}}
 .logo .nombre{font-weight:800;font-size:calc(var(--t,64px)*.5);letter-spacing:-.5px}
 .tarjeta{background:#fff;border:1px solid var(--linea-suave);border-radius:26px;padding:30px 32px;
   box-shadow:0 1px 2px rgba(18,38,42,.04),0 14px 36px rgba(18,38,42,.07)}
@@ -374,16 +380,44 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
 .cortina>i{position:absolute;top:-5%;bottom:-5%;left:-12%;right:-12%;transform:translateX(115%) skewX(-12deg)}
 .cortina>i:nth-child(1){background:var(--degradado-oro)}
 .cortina>i:nth-child(2){background:var(--degradado-tinta)}
-.cortina .sello{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;opacity:0}
-.cortina .sello .marca{width:110px;height:110px;border-radius:30px;background:var(--degradado-oro);display:grid;place-items:center;color:#fff;font-weight:800;font-size:46px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
-.cortina .sello span{color:#fff;font-size:22px;font-weight:700;letter-spacing:5px;text-transform:uppercase}
-.cortina.adelante>i{animation:barridoAdelante 1.15s cubic-bezier(.77,0,.18,1) both}
-.cortina.atras>i{animation:barridoAtras 1.15s cubic-bezier(.77,0,.18,1) both}
+.cortina .sello{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+.sello-icono{position:relative;width:200px;height:200px}
+.sello-icono svg{position:relative;width:100%;height:100%;display:block;filter:drop-shadow(0 26px 50px rgba(0,0,0,.5))}
+.sello-icono .onda{position:absolute;inset:0;border-radius:34%;border:3px solid var(--oro-claro);opacity:0}
+.sello-icono .b{fill:#fff;transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)}
+.sello-icono .cuadro{transform-box:fill-box;transform-origin:50% 50%}
+.sello-icono .destello{transform:translateX(-60px)}
+.sello-nombre{margin-top:36px;font-size:48px;font-weight:800;letter-spacing:-1px;color:#fff;opacity:0}
+.sello-nombre b{background:linear-gradient(100deg,var(--oro),var(--oro-claro) 40%,#E9CF96 55%,var(--oro-claro) 70%,var(--oro));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sello-seccion{margin-top:18px;display:flex;align-items:center;gap:18px;opacity:0}
+.sello-seccion>i{display:block;height:2px;width:0;background:linear-gradient(90deg,transparent,var(--oro-claro))}
+.sello-seccion>i:last-child{background:linear-gradient(90deg,var(--oro-claro),transparent)}
+.sello-seccion b{color:var(--oro-claro);font-size:22px;font-weight:800;letter-spacing:2px}
+.sello-seccion span{color:#fff;font-size:22px;font-weight:700;letter-spacing:5px;text-transform:uppercase}
+.cortina.adelante>i{animation:barridoAdelante 1.9s cubic-bezier(.77,0,.18,1) both}
+.cortina.atras>i{animation:barridoAtras 1.9s cubic-bezier(.77,0,.18,1) both}
 .cortina>i:nth-child(2){animation-delay:.07s!important}
-.cortina.adelante .sello,.cortina.atras .sello{animation:sello 1.15s ease both}
-@keyframes barridoAdelante{0%{transform:translateX(115%) skewX(-12deg)}42%,58%{transform:translateX(0) skewX(-12deg)}100%{transform:translateX(-115%) skewX(-12deg)}}
-@keyframes barridoAtras{0%{transform:translateX(-115%) skewX(-12deg)}42%,58%{transform:translateX(0) skewX(-12deg)}100%{transform:translateX(115%) skewX(-12deg)}}
-@keyframes sello{0%,30%{opacity:0;transform:scale(.7)}48%,56%{opacity:1;transform:scale(1)}72%,100%{opacity:0;transform:scale(1.15)}}
+.cortina.adelante .sello,.cortina.atras .sello{animation:sello 1.9s ease both}
+:is(.adelante,.atras) .sello-icono svg{animation:icono .5s cubic-bezier(.34,1.56,.64,1) .45s both}
+:is(.adelante,.atras) .sello-icono .cuadro{animation:cuadro .45s cubic-bezier(.34,1.56,.64,1) .52s both}
+:is(.adelante,.atras) .sello-icono .b{animation:crecerBarra .4s var(--ease) .62s both}
+:is(.adelante,.atras) .sello-icono .b:nth-of-type(2){animation-delay:.69s}
+:is(.adelante,.atras) .sello-icono .b:nth-of-type(3){animation-delay:.76s}
+:is(.adelante,.atras) .sello-icono .destello{animation:destello .5s ease-in-out .86s both}
+:is(.adelante,.atras) .sello-icono .onda{animation:onda 1s ease-out .58s both}
+:is(.adelante,.atras) .sello-icono .onda+.onda{animation-delay:.78s}
+:is(.adelante,.atras) .sello-nombre{animation:subir .45s var(--ease) .62s both}
+:is(.adelante,.atras) .sello-seccion{animation:subir .45s var(--ease) .72s both}
+:is(.adelante,.atras) .sello-seccion>i{animation:linea .5s var(--ease) .78s both}
+@keyframes barridoAdelante{0%{transform:translateX(115%) skewX(-12deg)}28%,72%{transform:translateX(0) skewX(-12deg)}100%{transform:translateX(-115%) skewX(-12deg)}}
+@keyframes barridoAtras{0%{transform:translateX(-115%) skewX(-12deg)}28%,72%{transform:translateX(0) skewX(-12deg)}100%{transform:translateX(115%) skewX(-12deg)}}
+@keyframes sello{0%,24%{opacity:0;transform:scale(.94)}31%,66%{opacity:1;transform:scale(1)}74%,100%{opacity:0;transform:scale(1.05)}}
+@keyframes icono{0%{transform:scale(.55) rotate(-14deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes cuadro{0%{transform:scale(.6)}100%{transform:scale(1)}}
+@keyframes destello{0%{transform:translateX(-60px)}100%{transform:translateX(60px)}}
+@keyframes onda{0%{opacity:.8;transform:scale(.9)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes subir{0%{opacity:0;transform:translateY(16px);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes linea{0%{width:0}100%{width:90px}}
 
 </style>
 </head>
@@ -397,7 +431,7 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
   <section class="slide oscura" id="portada" data-notas="<b>0:25 · Portada.</b> Presentarse: nombres y materia. Una frase: “FinanzaSmart ordena las finanzas personales y familiares”.">
     <div class="mancha oro"></div><div class="mancha menta"></div><div class="rejilla"></div>
     <div>
-      <div class="logo r" style="--i:0;--t:92px"><div class="marca">FS</div></div>
+      <div class="logo r" style="--i:0;--t:92px"><div class="marca"><svg viewBox="32 32 44 44" aria-hidden="true"><rect x="41" y="56" width="6" height="10" rx="1"/><rect x="51" y="50" width="6" height="16" rx="1"/><rect x="61" y="44" width="6" height="22" rx="1"/></svg></div></div>
       <h1><span class="r" style="--i:1">Finanza</span><span class="r brillo" style="--i:2">Smart</span></h1>
       <p class="lema r" style="--i:3">Tus finanzas personales y familiares, <b class="brillo">en orden.</b></p>
       <div class="equipo">
@@ -711,7 +745,7 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
         <p class="etiqueta r" style="--i:0"><span class="pulso"></span>En vivo · 15 minutos</p>
         <h2 class="r" style="--i:1">Vamos a la <em>demo.</em></h2>
         <!-- <p class="gracias r" style="--i:2">Del registro a la bitácora en la nube,<br>en el celular y en Swagger.</p> -->
-        <div class="logo r" style="--i:3;--t:62px;margin-top:56px"><div class="marca">FS</div><div class="nombre" style="color:#fff">FinanzaSmart</div></div>
+        <div class="logo r" style="--i:3;--t:62px;margin-top:56px"><div class="marca"><svg viewBox="32 32 44 44" aria-hidden="true"><rect x="41" y="56" width="6" height="10" rx="1"/><rect x="51" y="50" width="6" height="16" rx="1"/><rect x="61" y="44" width="6" height="22" rx="1"/></svg></div><div class="nombre" style="color:#fff">FinanzaSmart</div></div>
       </div>
       <div class="ruta">
         <div class="riel"><i></i></div>
@@ -728,10 +762,28 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
   </section>
 
   <!-- Cortina de transición -->
-  <div class="cortina" id="cortina"><i></i><i></i><div class="sello"><div class="marca">FS</div><span id="sello-titulo"></span></div></div>
+  <div class="cortina" id="cortina"><i></i><i></i><div class="sello">
+    <div class="sello-icono"><i class="onda"></i><i class="onda"></i>
+      <svg viewBox="18 18 72 72" aria-hidden="true">
+        <defs>
+          <linearGradient id="sello-oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9A05A"/><stop offset="1" stop-color="#B98A3E"/></linearGradient>
+          <linearGradient id="sello-luz" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <clipPath id="sello-recorte"><rect x="32" y="32" width="44" height="44" rx="10"/></clipPath>
+        </defs>
+        <rect x="18.5" y="18.5" width="71" height="71" rx="25" fill="#12262A" stroke="rgba(255,255,255,.14)"/>
+        <g class="cuadro">
+          <rect x="32" y="32" width="44" height="44" rx="10" fill="url(#sello-oro)"/>
+          <rect class="b" x="41" y="56" width="6" height="10" rx="1"/><rect class="b" x="51" y="50" width="6" height="16" rx="1"/><rect class="b" x="61" y="44" width="6" height="22" rx="1"/>
+          <g clip-path="url(#sello-recorte)"><g transform="rotate(20 54 54)"><rect class="destello" x="38" y="20" width="16" height="68" fill="url(#sello-luz)"/></g></g>
+        </g>
+      </svg>
+    </div>
+    <div class="sello-nombre">Finanza<b>Smart</b></div>
+    <div class="sello-seccion"><i></i><b id="sello-num">01</b><span id="sello-titulo"></span><i></i></div>
+  </div></div>
 
   <!-- Interfaz -->
-  <div class="ui marca-pie"><div class="logo"><div class="marca">FS</div><div class="nombre">FinanzaSmart</div></div></div>
+  <div class="ui marca-pie"><div class="logo"><div class="marca"><svg viewBox="32 32 44 44" aria-hidden="true"><rect x="41" y="56" width="6" height="10" rx="1"/><rect x="51" y="50" width="6" height="16" rx="1"/><rect x="61" y="44" width="6" height="22" rx="1"/></svg></div><div class="nombre">FinanzaSmart</div></div></div>
   <div class="ui contador" id="contador">01 / 09</div>
   <div class="ui reloj" id="reloj">0:00</div>
   <div class="ui progreso"><i id="barra"></i></div>
@@ -818,6 +870,7 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
   // Cortina entre diapositivas: cubre la pantalla, cambia la diapositiva a la mitad y se retira.
   const cortina = document.getElementById('cortina');
   const selloTitulo = document.getElementById('sello-titulo');
+  const selloNum = document.getElementById('sello-num');
   let ocupado = false;
   function navegar(n) {
     n = Math.max(0, Math.min(total - 1, n));
@@ -826,11 +879,12 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
     if (reducido || actual === 0 || n === 0) { ir(n); return; }
     ocupado = true;
     selloTitulo.textContent = (slides[n].querySelector('.etiqueta')?.textContent || 'FinanzaSmart').trim();
+    selloNum.textContent = String(n).padStart(2, '0');
     cortina.className = 'cortina';
     void cortina.offsetWidth;
     cortina.className = 'cortina ' + (n > actual ? 'adelante' : 'atras');
-    setTimeout(() => ir(n), 560);
-    setTimeout(() => { cortina.className = 'cortina'; ocupado = false; }, 1200);
+    setTimeout(() => ir(n), 760);
+    setTimeout(() => { cortina.className = 'cortina'; ocupado = false; }, 2000);
   }
 
   // Cronómetro (límite de la rúbrica: 5 minutos de diapositivas).
