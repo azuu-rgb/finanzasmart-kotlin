@@ -68,8 +68,8 @@ Dentro de cada funcionalidad. En la app el flujo es `ui → viewmodels → servi
 
 ## API y Swagger
 
-- Swagger UI: `https://<servicio>.onrender.com/swagger`
-- Especificación OpenAPI: `https://<servicio>.onrender.com/api/openapi.json`
+- Swagger UI: `https://finanzasmart-api.onrender.com/swagger`
+- Especificación OpenAPI: `https://finanzasmart-api.onrender.com/api/openapi.json`
 
 Todas las rutas protegidas usan `Authorization: Bearer <accessToken>`. En Swagger usa el botón **Authorize** con el token que devuelve `POST /api/auth/login`.
 
@@ -102,7 +102,7 @@ set -a && . ./.env && set +a && ./gradlew run
 1. Abre la carpeta `android/` en Android Studio.
 2. En `android/gradle.properties` ajusta `FINANZASMART_API_URL`:
    - Emulador con el API local: `http://10.0.2.2:8080/api/`
-   - API en Render: `https://<servicio>.onrender.com/api/`
+   - API en Render: `https://finanzasmart-api.onrender.com/api/`
 3. Ejecuta la configuración `app`.
 
 Los enlaces de invitación `finanzasmart://invitaciones/{token}` abren la app directamente en la pantalla para aceptar la invitación.
