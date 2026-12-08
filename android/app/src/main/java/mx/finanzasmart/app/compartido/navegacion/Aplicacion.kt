@@ -56,6 +56,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -138,6 +141,14 @@ private fun AppPrincipal(c: Contenedor, sesion: EstadoSesion.Activa, invitacion:
     val entrada by nav.currentBackStackEntryAsState()
     val rutaActual = entrada?.destination?.route
     val tokenInvitacion by invitacion.collectAsState()
+
+    // Mientras la app está en primer plano escucha los avisos del servidor de todos los espacios del usuario
+    // (personal y familiar), para que Familia, Análisis y las demás pestañas se actualicen al instante.
+    val ciclo = LocalLifecycleOwner.current
+    val espaciosUsuario = sesion.contexto.espacios.map { it.id }
+    LaunchedEffect(espaciosUsuario, sesion.contexto.usuario.id) {
+        ciclo.repeatOnLifecycle(Lifecycle.State.STARTED) { c.tiempoReal.escuchar(espaciosUsuario, sesion.contexto.usuario.id) }
+    }
 
     LaunchedEffect(tokenInvitacion) {
         tokenInvitacion?.let {
@@ -232,7 +243,8 @@ private fun AppPrincipal(c: Contenedor, sesion: EstadoSesion.Activa, invitacion:
                 PantallaFamilia(vm, familiar ?: espacio, cambiarAFamilia)
             }
             composable("notificaciones") {
-                val vm = viewModel { NotificacionesViewModel(c.notificaciones) }
+                val vm = viewModel { NotificacionesViewModel(c.notificaciones, c.cambios) }
+                AlVolverAPantalla(vm::recargar)
                 PantallaNotificaciones(vm)
             }
             composable("perfil") {

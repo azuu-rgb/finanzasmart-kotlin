@@ -9,6 +9,7 @@ import io.ktor.client.plugins.auth.providers.BearerTokens
 import io.ktor.client.plugins.auth.providers.bearer
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -47,6 +48,7 @@ fun crearClienteApi(baseUrl: String, almacen: AlmacenSesion, alExpirarSesion: su
     HttpClient(OkHttp) {
         expectSuccess = false
         install(ContentNegotiation) { json(JsonApi) }
+        install(WebSockets) // Canal de avisos en tiempo real (/api/tiempo-real).
         install(HttpTimeout) {
             requestTimeoutMillis = 60_000 // Render puede tardar en despertar
             connectTimeoutMillis = 30_000

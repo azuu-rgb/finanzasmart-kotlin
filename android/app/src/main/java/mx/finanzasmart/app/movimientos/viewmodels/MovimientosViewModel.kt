@@ -53,6 +53,8 @@ class MovimientosViewModel(
 
     init {
         recargar()
+        // Cambios hechos desde otra pantalla o por otro integrante (aviso en tiempo real).
+        viewModelScope.launch { cambios.del(espacioId, excepto = this@MovimientosViewModel).collect { recargar() } }
     }
 
     fun recargar() {

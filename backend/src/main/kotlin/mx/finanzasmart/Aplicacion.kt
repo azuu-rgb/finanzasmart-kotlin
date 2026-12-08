@@ -24,6 +24,11 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.websocket.WebSockets
+import io.ktor.server.websocket.pingPeriod
+import io.ktor.server.websocket.timeout
+import mx.finanzasmart.tiemporeal.controllers.tiempoRealController
+import mx.finanzasmart.tiemporeal.services.TiempoRealService
 import io.ktor.server.plugins.cors.routing.CORS
 import io.ktor.server.plugins.forwardedheaders.XForwardedHeaders
 import io.ktor.server.plugins.ratelimit.RateLimit
@@ -91,6 +96,7 @@ import mx.finanzasmart.reportes.repositories.ReportesRepository
 import mx.finanzasmart.reportes.services.ReportesService
 import org.slf4j.LoggerFactory
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 fun main() {
     val configuracion = Configuracion.desdeEntorno()
@@ -126,10 +132,12 @@ fun Application.modulo(configuracion: Configuracion, bd: BaseDatos) {
     val autenticacion = AutenticacionService(bd, autenticacionRepo, contrasenas, tokens, correo, configuracion.codePepper)
     val perfil = PerfilService(bd, PerfilRepository(bd), autenticacionRepo, contrasenas)
     val notificaciones = NotificacionesService(NotificacionesRepository(bd))
-    val movimientos = MovimientosService(bd, MovimientosRepository(bd), espaciosRepo, notificaciones)
-    val presupuestos = PresupuestosService(bd, PresupuestosRepository(bd), espaciosRepo, notificaciones)
-    val metas = MetasService(bd, MetasRepository(bd), espaciosRepo, notificaciones)
-    val familias = FamiliasService(bd, FamiliasRepository(bd), autenticacionRepo, correo, configuracion.webBaseUrl)
+    // Avisos en tiempo real por WebSocket: los servicios publican al confirmar cada cambio.
+    val tiempoReal = TiempoRealService()
+    val movimientos = MovimientosService(bd, MovimientosRepository(bd), espaciosRepo, notificaciones, tiempoReal)
+    val presupuestos = PresupuestosService(bd, PresupuestosRepository(bd), espaciosRepo, notificaciones, tiempoReal)
+    val metas = MetasService(bd, MetasRepository(bd), espaciosRepo, notificaciones, tiempoReal)
+    val familias = FamiliasService(bd, FamiliasRepository(bd), autenticacionRepo, correo, configuracion.webBaseUrl, tiempoReal)
     val reportes = ReportesService(ReportesRepository(bd), espacios)
     val analisis = AnalisisService(AnalisisRepository(bd), espacios)
     val consejos = ConsejosService(bd, ConsejosRepository(bd), espacios, GeminiCliente(http, configuracion.geminiApiKey, configuracion.geminiModelo))
@@ -141,6 +149,11 @@ fun Application.modulo(configuracion: Configuracion, bd: BaseDatos) {
     install(RegistroActividad) { servicio = actividad }
 
     install(ContentNegotiation) { json(JSON) }
+    install(WebSockets) {
+        // Render cierra conexiones inactivas: un ping periódico mantiene vivo el canal de tiempo real.
+        pingPeriod = 20.seconds
+        timeout = 40.seconds
+    }
     install(XForwardedHeaders)
     install(CallLogging) { filter { it.request.path().startsWith("/api") } }
     install(CORS) {
@@ -225,6 +238,7 @@ fun Application.modulo(configuracion: Configuracion, bd: BaseDatos) {
                 analisisController(analisis)
                 consejosController(consejos)
                 actividadController(actividad)
+                tiempoRealController(tiempoReal, espaciosRepo)
             }
             invitacionesController(familias)
         }

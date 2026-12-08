@@ -10,6 +10,7 @@ import mx.finanzasmart.espacios.entities.Permisos
 import mx.finanzasmart.espacios.repositories.EspaciosRepository
 import mx.finanzasmart.espacios.services.errorEspacio
 import mx.finanzasmart.notificaciones.services.NotificacionesService
+import mx.finanzasmart.tiemporeal.services.TiempoRealService
 import mx.finanzasmart.presupuestos.entities.ActualizarPresupuestoPeticion
 import mx.finanzasmart.presupuestos.entities.CrearPresupuestoPeticion
 import mx.finanzasmart.presupuestos.entities.Presupuesto
@@ -25,6 +26,7 @@ class PresupuestosService(
     private val repo: PresupuestosRepository,
     private val espacios: EspaciosRepository,
     private val notificaciones: NotificacionesService,
+    private val tiempoReal: TiempoRealService,
 ) {
     suspend fun listar(usuarioId: String, espacioId: String?, periodo: String?): List<Presupuesto> {
         validar {
@@ -53,6 +55,7 @@ class PresupuestosService(
                 val nuevo = repo.crear(db, espacio.id, p.categoriaId, periodoInicio, p.limite, p.umbralAlertaPct ?: 90, espacio.monedaCodigo, usuarioId)
                 // Si ya había gastos en el mes, el presupuesto puede nacer cerca del límite o excedido.
                 notificaciones.evaluarPresupuesto(db, espacio.id, nuevo)
+                tiempoReal.publicar(db, espacio.id, TiempoRealService.PRESUPUESTOS, usuarioId)
                 nuevo
             }
             return repo.obtener(id)?.presupuesto ?: throw errorNoEncontrado()
@@ -84,6 +87,7 @@ class PresupuestosService(
                 repo.actualizar(db, id, p.limite, p.umbralAlertaPct, p.activo)
                 // Cambiar el límite o el umbral cambia el nivel de alerta.
                 notificaciones.evaluarPresupuesto(db, espacio.id, id)
+                tiempoReal.publicar(db, espacio.id, TiempoRealService.PRESUPUESTOS, usuarioId)
             }
             return repo.obtener(id)?.presupuesto ?: throw errorNoEncontrado()
         } catch (e: Exception) {

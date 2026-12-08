@@ -32,6 +32,7 @@ dependencies {
     implementation("io.ktor:ktor-server-call-logging")
     implementation("io.ktor:ktor-server-rate-limit")
     implementation("io.ktor:ktor-server-forwarded-header")
+    implementation("io.ktor:ktor-server-websockets")
 
     // Cliente HTTP para servicios de terceros (Gemini y Brevo)
     implementation("io.ktor:ktor-client-core")

@@ -18,6 +18,7 @@ import mx.finanzasmart.movimientos.entities.MovimientoEliminado
 import mx.finanzasmart.movimientos.entities.PaginaMovimientos
 import mx.finanzasmart.movimientos.repositories.MovimientosRepository
 import mx.finanzasmart.notificaciones.services.NotificacionesService
+import mx.finanzasmart.tiemporeal.services.TiempoRealService
 
 private fun errorPermiso() = ErrorNegocio(HttpStatusCode.Forbidden, "SIN_PERMISO", "No tienes permiso para registrar movimientos en este espacio")
 private fun errorPermisoEdicion() = ErrorNegocio(HttpStatusCode.Forbidden, "SIN_PERMISO", "No tienes permiso para editar o eliminar este movimiento")
@@ -32,6 +33,7 @@ class MovimientosService(
     private val repo: MovimientosRepository,
     private val espacios: EspaciosRepository,
     private val notificaciones: NotificacionesService,
+    private val tiempoReal: TiempoRealService,
 ) {
     suspend fun crear(usuarioId: String, entrada: CrearMovimientoPeticion): Movimiento {
         val p = entrada.copy(descripcion = entrada.descripcion?.trim(), notas = entrada.notas?.trim())
@@ -58,6 +60,7 @@ class MovimientosService(
                 )
                 val movimiento = repo.obtener(db, id) ?: throw errorMovimiento()
                 val alertas = if (p.tipo == "GASTO") notificaciones.evaluarPresupuestos(db, espacio.id, listOf(fecha)) else emptyList()
+                tiempoReal.publicar(db, espacio.id, TiempoRealService.MOVIMIENTOS, usuarioId)
                 movimiento.copy(saldoCuenta = repo.saldoCuenta(db, p.cuentaId), alertas = alertas.ifEmpty { null })
             }
         } catch (e: Exception) {
@@ -131,6 +134,7 @@ class MovimientosService(
             } else {
                 emptyList()
             }
+            tiempoReal.publicar(db, actual.espacioId, TiempoRealService.MOVIMIENTOS, usuarioId)
             nuevo.copy(alertas = alertas.ifEmpty { null })
         }
     }
@@ -146,6 +150,7 @@ class MovimientosService(
             if (!repo.eliminar(db, id, usuarioId)) throw errorEliminado()
             // Al quitar un gasto baja el consumo: se retiran las alertas que ya no aplican.
             if (actual.tipo == "GASTO") notificaciones.evaluarPresupuestos(db, actual.espacioId, listOf(anterior.fechaOperacion))
+            tiempoReal.publicar(db, actual.espacioId, TiempoRealService.MOVIMIENTOS, usuarioId)
             MovimientoEliminado(id, true)
         }
     }
