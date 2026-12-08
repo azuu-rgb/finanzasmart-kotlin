@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import mx.finanzasmart.app.compartido.red.mensajeUsuario
 import mx.finanzasmart.app.compartido.sesion.CambiosDatos
+import mx.finanzasmart.app.compartido.ui.Frescura
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
 import mx.finanzasmart.app.compartido.ui.hoy
@@ -52,10 +53,18 @@ class MovimientosViewModel(
     }
 
     fun recargar() {
+        frescura.marcar()
         viewModelScope.launch {
             if (estado !is EstadoCarga.Listo) estado = EstadoCarga.Cargando
             estado = cargar { servicio.resumen(espacioId, filtro) }
         }
+    }
+
+    private val frescura = Frescura()
+
+    /** Al volver a la pantalla: recarga salvo que se acabe de cargar. */
+    fun refrescar() {
+        if (frescura.vencida()) recargar()
     }
 
     fun filtrar(tipo: String?) {

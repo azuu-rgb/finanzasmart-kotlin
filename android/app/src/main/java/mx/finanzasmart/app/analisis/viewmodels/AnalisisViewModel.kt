@@ -12,6 +12,7 @@ import mx.finanzasmart.app.analisis.entities.Recomendacion
 import mx.finanzasmart.app.analisis.services.AnalisisService
 import mx.finanzasmart.app.compartido.red.mensajeUsuario
 import mx.finanzasmart.app.compartido.sesion.CambiosDatos
+import mx.finanzasmart.app.compartido.ui.Frescura
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
 
@@ -35,10 +36,18 @@ class AnalisisViewModel(
     }
 
     fun recargar() {
+        frescura.marcar()
         viewModelScope.launch {
             if (estado !is EstadoCarga.Listo) estado = EstadoCarga.Cargando
             estado = cargar { servicio.panelDelMes(espacioId, tipo) }
         }
+    }
+
+    private val frescura = Frescura()
+
+    /** Al volver a la pantalla: recarga salvo que se acabe de cargar. */
+    fun refrescar() {
+        if (frescura.vencida()) recargar()
     }
 
     fun cambiarTipo(nuevo: String) {

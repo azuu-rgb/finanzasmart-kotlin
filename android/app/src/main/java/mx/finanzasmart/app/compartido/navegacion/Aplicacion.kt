@@ -71,6 +71,7 @@ import mx.finanzasmart.app.autenticacion.ui.PantallaLogin
 import mx.finanzasmart.app.autenticacion.ui.PantallaRegistro
 import mx.finanzasmart.app.autenticacion.ui.PantallaVerificar
 import mx.finanzasmart.app.autenticacion.viewmodels.AutenticacionViewModel
+import mx.finanzasmart.app.compartido.ui.AlVolverAPantalla
 import mx.finanzasmart.app.compartido.sesion.EstadoSesion
 import mx.finanzasmart.app.compartido.ui.Cargando
 import mx.finanzasmart.app.compartido.ui.PantallaError
@@ -200,19 +201,23 @@ private fun AppPrincipal(c: Contenedor, sesion: EstadoSesion.Activa, invitacion:
             // Los ViewModels se crean por espacio: al cambiar de espacio se recargan los datos.
             composable(Seccion.MOVIMIENTOS.ruta) {
                 val vm = viewModel(key = "mov-${espacio.id}") { MovimientosViewModel(c.movimientos, espacio.id, c.cambios) }
+                AlVolverAPantalla(vm::refrescar)
                 PantallaMovimientos(vm, puedeEditar)
             }
             composable(Seccion.PRESUPUESTOS.ruta) {
                 val vm = viewModel(key = "pre-${espacio.id}") { PresupuestosViewModel(c.presupuestos, espacio.id, c.cambios) }
+                AlVolverAPantalla(vm::refrescar)
                 PantallaPresupuestos(vm, puedeEditar && espacio.rol != "EDITOR", espacio.moneda)
             }
             composable(Seccion.METAS.ruta) {
                 val vm = viewModel(key = "met-${espacio.id}") { MetasViewModel(c.metas, espacio.id, c.cambios) }
+                AlVolverAPantalla(vm::refrescar)
                 PantallaMetas(vm, puedeEditar)
             }
             composable(Seccion.ANALISIS.ruta) {
                 val vm = viewModel(key = "ana-${espacio.id}") { AnalisisViewModel(c.analisis, espacio.id, c.cambios) }
                 val consejos = viewModel(key = "con-${espacio.id}") { ConsejosViewModel(c.consejos, espacio.id) }
+                AlVolverAPantalla(vm::refrescar)
                 PantallaAnalisis(vm, consejos, espacio.moneda)
             }
             composable(Seccion.FAMILIA.ruta) {

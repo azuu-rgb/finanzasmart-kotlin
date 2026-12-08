@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import mx.finanzasmart.app.compartido.red.mensajeUsuario
 import mx.finanzasmart.app.compartido.sesion.CambiosDatos
+import mx.finanzasmart.app.compartido.ui.Frescura
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
 import mx.finanzasmart.app.metas.entities.Meta
@@ -39,7 +40,15 @@ class MetasViewModel(
     }
 
     fun recargar() {
+        frescura.marcar()
         viewModelScope.launch { estado = cargar { servicio.listar(espacioId) } }
+    }
+
+    private val frescura = Frescura()
+
+    /** Al volver a la pantalla: recarga salvo que se acabe de cargar. */
+    fun refrescar() {
+        if (frescura.vencida()) recargar()
     }
 
     fun abrir(d: DialogoMeta?) {

@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import mx.finanzasmart.app.compartido.red.mensajeUsuario
 import mx.finanzasmart.app.compartido.sesion.CambiosDatos
 import mx.finanzasmart.app.compartido.sesion.GestorSesion
+import mx.finanzasmart.app.compartido.ui.Frescura
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
 import mx.finanzasmart.app.familia.entities.ConsultaInvitacion
@@ -34,6 +35,10 @@ class FamiliaViewModel(
     var error by mutableStateOf<String?>(null)
         private set
     var aviso by mutableStateOf<String?>(null)
+    /** true mientras se recarga al deslizar hacia abajo. */
+    var refrescando by mutableStateOf(false)
+        private set
+    private val frescura = Frescura()
 
     init {
         recargar()
@@ -44,9 +49,30 @@ class FamiliaViewModel(
 
     fun recargar() {
         val id = familiaId ?: return
+        frescura.marcar()
         viewModelScope.launch {
             if (estado !is EstadoCarga.Listo) estado = EstadoCarga.Cargando
             estado = cargar { servicio.panel(id) }
+        }
+    }
+
+    /** Al volver a la pantalla: trae lo que otros integrantes registraron, salvo que se acabe de cargar. */
+    fun refrescar() {
+        if (frescura.vencida()) recargar()
+    }
+
+    /** Deslizar hacia abajo para actualizar. */
+    fun actualizarManual() {
+        val id = familiaId ?: return
+        if (refrescando) return
+        refrescando = true
+        frescura.marcar()
+        viewModelScope.launch {
+            try {
+                estado = cargar { servicio.panel(id) }
+            } finally {
+                refrescando = false
+            }
         }
     }
 
