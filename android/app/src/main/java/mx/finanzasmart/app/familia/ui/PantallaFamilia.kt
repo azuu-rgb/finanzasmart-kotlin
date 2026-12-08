@@ -47,6 +47,11 @@ import androidx.compose.ui.unit.dp
 import mx.finanzasmart.app.autenticacion.entities.Espacio
 import mx.finanzasmart.app.compartido.ui.BarraAvance
 import mx.finanzasmart.app.compartido.ui.BotonPrincipal
+import mx.finanzasmart.app.compartido.ui.AlVolverAPantalla
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import mx.finanzasmart.app.compartido.ui.BotonSecundario
 import mx.finanzasmart.app.compartido.ui.ColorTinta
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -62,16 +67,27 @@ import mx.finanzasmart.app.compartido.ui.fechaCorta
 import mx.finanzasmart.app.familia.entities.PanelFamilia
 import mx.finanzasmart.app.familia.viewmodels.FamiliaViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaFamilia(vm: FamiliaViewModel, espacio: Espacio, alCambiarAFamilia: (() -> Unit)? = null) {
     val estado = vm.estado
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextoExito(vm.aviso)
-        if (estado == null) {
-            SinFamilia(vm)
-        } else {
-            if (alCambiarAFamilia != null) AvisoEspacioPersonal(espacio.nombre, alCambiarAFamilia)
-            ContenidoCarga(estado, vm::recargar) { datos -> ConFamilia(vm, datos) }
+    AlVolverAPantalla(vm::refrescar)
+    // Mientras la pantalla está abierta, consulta cada 20 s lo que registran los demás integrantes.
+    LaunchedEffect(vm) {
+        while (true) {
+            delay(20_000)
+            vm.refrescar()
+        }
+    }
+    PullToRefreshBox(isRefreshing = vm.refrescando, onRefresh = vm::actualizarManual, modifier = Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextoExito(vm.aviso)
+            if (estado == null) {
+                SinFamilia(vm)
+            } else {
+                if (alCambiarAFamilia != null) AvisoEspacioPersonal(espacio.nombre, alCambiarAFamilia)
+                ContenidoCarga(estado, vm::recargar) { datos -> ConFamilia(vm, datos) }
+            }
         }
     }
 }
