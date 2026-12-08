@@ -9,6 +9,7 @@ import mx.finanzasmart.compartido.validacion.Reglas
 import mx.finanzasmart.espacios.entities.Permisos
 import mx.finanzasmart.espacios.repositories.EspaciosRepository
 import mx.finanzasmart.espacios.services.errorEspacio
+import mx.finanzasmart.notificaciones.services.NotificacionesService
 import mx.finanzasmart.presupuestos.entities.ActualizarPresupuestoPeticion
 import mx.finanzasmart.presupuestos.entities.CrearPresupuestoPeticion
 import mx.finanzasmart.presupuestos.entities.Presupuesto
@@ -23,6 +24,7 @@ class PresupuestosService(
     private val bd: BaseDatos,
     private val repo: PresupuestosRepository,
     private val espacios: EspaciosRepository,
+    private val notificaciones: NotificacionesService,
 ) {
     suspend fun listar(usuarioId: String, espacioId: String?, periodo: String?): List<Presupuesto> {
         validar {
@@ -48,7 +50,10 @@ class PresupuestosService(
                 if (!espacio.puede(Permisos.PRESUPUESTO_GESTIONAR)) throw errorPermiso()
                 if (!repo.categoriaGastoExiste(db, espacio.id, p.categoriaId)) throw errorCategoria()
                 if (repo.duplicadoActivo(db, espacio.id, p.categoriaId, periodoInicio)) throw errorDuplicado()
-                repo.crear(db, espacio.id, p.categoriaId, periodoInicio, p.limite, p.umbralAlertaPct ?: 90, espacio.monedaCodigo, usuarioId)
+                val nuevo = repo.crear(db, espacio.id, p.categoriaId, periodoInicio, p.limite, p.umbralAlertaPct ?: 90, espacio.monedaCodigo, usuarioId)
+                // Si ya había gastos en el mes, el presupuesto puede nacer cerca del límite o excedido.
+                notificaciones.evaluarPresupuesto(db, espacio.id, nuevo)
+                nuevo
             }
             return repo.obtener(id)?.presupuesto ?: throw errorNoEncontrado()
         } catch (e: Exception) {
@@ -77,6 +82,8 @@ class PresupuestosService(
                     throw errorDuplicado()
                 }
                 repo.actualizar(db, id, p.limite, p.umbralAlertaPct, p.activo)
+                // Cambiar el límite o el umbral cambia el nivel de alerta.
+                notificaciones.evaluarPresupuesto(db, espacio.id, id)
             }
             return repo.obtener(id)?.presupuesto ?: throw errorNoEncontrado()
         } catch (e: Exception) {

@@ -57,7 +57,7 @@ class MovimientosService(
                     db, espacio.id, p.tipo, p.monto, espacio.monedaCodigo, fecha, p.descripcion, p.notas, p.categoriaId, p.cuentaId, usuarioId,
                 )
                 val movimiento = repo.obtener(db, id) ?: throw errorMovimiento()
-                if (p.tipo == "GASTO") notificaciones.evaluarPresupuestos(db, espacio.id, p.categoriaId, fecha)
+                if (p.tipo == "GASTO") notificaciones.evaluarPresupuestos(db, espacio.id, listOf(fecha))
                 movimiento.copy(saldoCuenta = repo.saldoCuenta(db, p.cuentaId))
             }
         } catch (e: Exception) {
@@ -121,9 +121,15 @@ class MovimientosService(
             }
             if (p.categoriaId != null && !repo.categoriaExiste(db, actual.espacioId, p.categoriaId, actual.tipo)) throw errorCategoria()
             if (p.cuentaId != null && !repo.cuentaExiste(db, actual.espacioId, p.cuentaId, espacio.monedaCodigo)) throw errorCuenta()
+            val anterior = repo.obtener(db, id) ?: throw errorMovimiento()
             val ok = repo.actualizar(db, id, p.version, actual.tipo, p.monto, p.categoriaId, p.cuentaId, p.fechaOperacion, p.descripcion, p.notas)
             if (!ok) throw errorConflicto()
-            repo.obtener(db, id) ?: throw errorMovimiento()
+            val nuevo = repo.obtener(db, id) ?: throw errorMovimiento()
+            // Cambiar monto, categoría o fecha de un gasto mueve el consumo de los presupuestos (incluso del mes anterior).
+            if (actual.tipo == "GASTO") {
+                notificaciones.evaluarPresupuestos(db, actual.espacioId, listOf(anterior.fechaOperacion, nuevo.fechaOperacion))
+            }
+            nuevo
         }
     }
 
@@ -134,7 +140,10 @@ class MovimientosService(
             if (actual.eliminado) throw errorEliminado()
             val espacio = espacios.acceso(db, usuarioId, actual.espacioId) ?: throw errorEspacio()
             verificarEdicion(espacio, actual.registradoPor == usuarioId)
+            val anterior = repo.obtener(db, id) ?: throw errorMovimiento()
             if (!repo.eliminar(db, id, usuarioId)) throw errorEliminado()
+            // Al quitar un gasto baja el consumo: se retiran las alertas que ya no aplican.
+            if (actual.tipo == "GASTO") notificaciones.evaluarPresupuestos(db, actual.espacioId, listOf(anterior.fechaOperacion))
             MovimientoEliminado(id, true)
         }
     }

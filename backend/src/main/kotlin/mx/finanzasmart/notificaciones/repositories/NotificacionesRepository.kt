@@ -2,25 +2,40 @@ package mx.finanzasmart.notificaciones.repositories
 
 import mx.finanzasmart.compartido.basedatos.BaseDatos
 import mx.finanzasmart.compartido.basedatos.Db
+import mx.finanzasmart.compartido.basedatos.Fila
 import mx.finanzasmart.notificaciones.entities.Notificacion
 import mx.finanzasmart.notificaciones.entities.PresupuestoAfectado
 
 class NotificacionesRepository(private val bd: BaseDatos) {
 
-    fun presupuestosAfectados(db: Db, espacioId: String, categoriaId: String, fechaOperacion: String) = db.consultar(
-        """SELECT v.presupuesto_id, c.nombre AS categoria_nombre, p.umbral_alerta_pct, v.gastado, v.porcentaje_consumo
+    private val consultaConsumo = """SELECT v.presupuesto_id, c.nombre AS categoria_nombre, p.umbral_alerta_pct, v.gastado, v.porcentaje_consumo
              FROM v_consumo_presupuesto v
              JOIN presupuesto p ON p.id = v.presupuesto_id
-             JOIN categoria c ON c.id = p.categoria_id
+             JOIN categoria c ON c.id = p.categoria_id"""
+
+    /** Presupuestos activos del espacio en los meses de las fechas dadas (YYYY-MM-DD), con su consumo actual. */
+    fun presupuestosDelPeriodo(db: Db, espacioId: String, fechas: Collection<String>) = db.consultar(
+        """$consultaConsumo
             WHERE p.espacio_id = $1 AND p.activo
-              AND v.periodo_inicio = date_trunc('month', $3::date)::date
-              AND (p.categoria_id = $2::uuid
-                   OR p.categoria_id = (SELECT categoria_padre_id FROM categoria WHERE id = $2::uuid))""",
-        espacioId, categoriaId, fechaOperacion,
-    ).map {
+              AND v.periodo_inicio IN (SELECT date_trunc('month', f)::date FROM unnest(string_to_array($2, ',')::date[]) AS f)""",
+        espacioId, fechas.joinToString(","),
+    ).map(::presupuestoAfectado)
+
+    fun presupuesto(db: Db, presupuestoId: String) =
+        db.consultar("$consultaConsumo WHERE p.id = $1 AND p.activo", presupuestoId).map(::presupuestoAfectado)
+
+    private fun presupuestoAfectado(it: Fila) =
         PresupuestoAfectado(
             it.texto("presupuesto_id"), it.texto("categoria_nombre"), it.entero("umbral_alerta_pct"),
             it.numero("gastado"), it.numero("porcentaje_consumo"),
+        )
+
+    /** Borra las alertas de los niveles que ya no se cumplen, para que vuelvan a dispararse si se alcanzan otra vez. */
+    fun retirarAlertas(db: Db, presupuestoId: String, niveles: List<String>) {
+        if (niveles.isEmpty()) return
+        db.ejecutar(
+            "DELETE FROM alerta_presupuesto WHERE presupuesto_id = $1 AND nivel = ANY(string_to_array($2, ','))",
+            presupuestoId, niveles.joinToString(","),
         )
     }
 
