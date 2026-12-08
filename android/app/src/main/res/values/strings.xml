@@ -197,4 +197,5 @@
     <string name="contrasena_actual">Contraseña actual</string>
     <string name="contrasena_nueva">Nueva contraseña</string>
     <string name="cerrar_sesion">Cerrar sesión</string>
+    <string name="idioma">Idioma</string>
 </resources>
