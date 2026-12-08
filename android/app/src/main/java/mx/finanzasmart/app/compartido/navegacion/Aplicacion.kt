@@ -199,26 +199,32 @@ private fun AppPrincipal(c: Contenedor, sesion: EstadoSesion.Activa, invitacion:
         NavHost(nav, startDestination = Seccion.MOVIMIENTOS.ruta, modifier = Modifier.padding(relleno)) {
             // Los ViewModels se crean por espacio: al cambiar de espacio se recargan los datos.
             composable(Seccion.MOVIMIENTOS.ruta) {
-                val vm = viewModel(key = "mov-${espacio.id}") { MovimientosViewModel(c.movimientos, espacio.id) }
+                val vm = viewModel(key = "mov-${espacio.id}") { MovimientosViewModel(c.movimientos, espacio.id, c.cambios) }
                 PantallaMovimientos(vm, puedeEditar)
             }
             composable(Seccion.PRESUPUESTOS.ruta) {
-                val vm = viewModel(key = "pre-${espacio.id}") { PresupuestosViewModel(c.presupuestos, espacio.id) }
+                val vm = viewModel(key = "pre-${espacio.id}") { PresupuestosViewModel(c.presupuestos, espacio.id, c.cambios) }
                 PantallaPresupuestos(vm, puedeEditar && espacio.rol != "EDITOR", espacio.moneda)
             }
             composable(Seccion.METAS.ruta) {
-                val vm = viewModel(key = "met-${espacio.id}") { MetasViewModel(c.metas, espacio.id) }
+                val vm = viewModel(key = "met-${espacio.id}") { MetasViewModel(c.metas, espacio.id, c.cambios) }
                 PantallaMetas(vm, puedeEditar)
             }
             composable(Seccion.ANALISIS.ruta) {
-                val vm = viewModel(key = "ana-${espacio.id}") { AnalisisViewModel(c.analisis, espacio.id) }
+                val vm = viewModel(key = "ana-${espacio.id}") { AnalisisViewModel(c.analisis, espacio.id, c.cambios) }
                 val consejos = viewModel(key = "con-${espacio.id}") { ConsejosViewModel(c.consejos, espacio.id) }
                 PantallaAnalisis(vm, consejos, espacio.moneda)
             }
             composable(Seccion.FAMILIA.ruta) {
                 val familiar = if (espacio.esFamiliar) espacio else sesion.contexto.espacios.firstOrNull { it.esFamiliar }
-                val vm = viewModel(key = "fam-${familiar?.familiaId}") { FamiliaViewModel(c.familia, c.gestorSesion, familiar?.familiaId) }
-                PantallaFamilia(vm, familiar ?: espacio)
+                val vm = viewModel(key = "fam-${familiar?.familiaId}") {
+                    FamiliaViewModel(c.familia, c.gestorSesion, familiar?.familiaId, familiar?.id, c.cambios)
+                }
+                // Si la persona está en su espacio personal, sus movimientos no cuentan para la familia: se lo avisamos.
+                val cambiarAFamilia: (() -> Unit)? = familiar?.takeIf { !espacio.esFamiliar }?.let { f ->
+                    { alcance.launch { c.gestorSesion.cambiarEspacio(f.id) } }
+                }
+                PantallaFamilia(vm, familiar ?: espacio, cambiarAFamilia)
             }
             composable("notificaciones") {
                 val vm = viewModel { NotificacionesViewModel(c.notificaciones) }

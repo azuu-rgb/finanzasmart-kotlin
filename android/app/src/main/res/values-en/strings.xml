@@ -164,6 +164,9 @@
     <string name="familia_saldo_de">Balance for %1$s</string>
     <string name="familia_codigo_unirse">Join code: %1$s</string>
     <string name="familia_presupuestos">Family budgets</string>
+    <string name="familia_aviso_personal_titulo">You are in your personal space</string>
+    <string name="familia_aviso_personal">Transactions you add now are saved to your personal space and do not count for “%1$s”. Switch to the family space so they show up here and in Analysis.</string>
+    <string name="familia_cambiar_a">Switch to %1$s</string>
     <string name="familia_integrantes">Members</string>
     <string name="familia_desde">Since %1$s</string>
     <string name="familia_invitar">Invite a member</string>
