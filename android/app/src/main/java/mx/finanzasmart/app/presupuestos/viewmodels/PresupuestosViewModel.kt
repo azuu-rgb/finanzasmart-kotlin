@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import mx.finanzasmart.app.compartido.red.mensajeUsuario
+import mx.finanzasmart.app.compartido.sesion.CambiosDatos
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
 import mx.finanzasmart.app.compartido.ui.periodoActual
@@ -18,6 +19,7 @@ import mx.finanzasmart.app.presupuestos.services.PresupuestosService
 class PresupuestosViewModel(
     private val servicio: PresupuestosService,
     private val espacioId: String,
+    private val cambios: CambiosDatos,
 ) : ViewModel() {
     var periodo by mutableStateOf(periodoActual())
         private set
@@ -34,6 +36,8 @@ class PresupuestosViewModel(
 
     init {
         recargar()
+        // Un gasto nuevo cambia lo consumido de cada presupuesto.
+        viewModelScope.launch { cambios.del(espacioId, excepto = this@PresupuestosViewModel).collect { recargar() } }
     }
 
     fun recargar() {
@@ -76,6 +80,7 @@ class PresupuestosViewModel(
             try {
                 servicio.guardar(espacioId, periodo, f)
                 formulario = null
+                cambios.notificar(espacioId, this@PresupuestosViewModel)
                 recargar()
             } catch (e: Exception) {
                 error = e.mensajeUsuario()

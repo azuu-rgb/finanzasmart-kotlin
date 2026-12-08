@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import mx.finanzasmart.app.compartido.red.mensajeUsuario
+import mx.finanzasmart.app.compartido.sesion.CambiosDatos
 import mx.finanzasmart.app.compartido.sesion.GestorSesion
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
@@ -22,6 +23,9 @@ class FamiliaViewModel(
     private val servicio: FamiliaService,
     private val sesion: GestorSesion,
     private val familiaId: String?,
+    /** Espacio financiero de la familia: los movimientos registrados ahí cambian el resumen. */
+    private val espacioFamiliarId: String?,
+    private val cambios: CambiosDatos,
 ) : ViewModel() {
     var estado by mutableStateOf<EstadoCarga<PanelFamilia>?>(null)
         private set
@@ -33,6 +37,9 @@ class FamiliaViewModel(
 
     init {
         recargar()
+        espacioFamiliarId?.let { espacio ->
+            viewModelScope.launch { cambios.del(espacio).collect { recargar() } }
+        }
     }
 
     fun recargar() {

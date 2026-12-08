@@ -166,6 +166,9 @@
     <string name="familia_saldo_de">Saldo de %1$s</string>
     <string name="familia_codigo_unirse">Código para unirse: %1$s</string>
     <string name="familia_presupuestos">Presupuestos familiares</string>
+    <string name="familia_aviso_personal_titulo">Estás en tu espacio personal</string>
+    <string name="familia_aviso_personal">Los movimientos que registres ahora se guardan en tu espacio personal y no cuentan para «%1$s». Cámbiate al espacio de la familia para que aparezcan aquí y en Análisis.</string>
+    <string name="familia_cambiar_a">Cambiar a %1$s</string>
     <string name="familia_integrantes">Integrantes</string>
     <string name="familia_desde">Desde %1$s</string>
     <string name="familia_invitar">Invitar integrante</string>

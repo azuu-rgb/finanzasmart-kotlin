@@ -10,6 +10,7 @@ import mx.finanzasmart.app.compartido.cache.BaseDatosLocal
 import mx.finanzasmart.app.compartido.cache.CacheOffline
 import mx.finanzasmart.app.compartido.red.crearClienteApi
 import mx.finanzasmart.app.compartido.sesion.AlmacenSesion
+import mx.finanzasmart.app.compartido.sesion.CambiosDatos
 import mx.finanzasmart.app.compartido.sesion.GestorSesion
 import mx.finanzasmart.app.consejos.repositories.ConsejosRepository
 import mx.finanzasmart.app.consejos.services.ConsejosService
@@ -50,6 +51,9 @@ class Contenedor(context: Context) {
     private val perfilRepository: PerfilRepository = PerfilRepository(api, cache)
 
     val gestorSesion: GestorSesion = GestorSesion(autenticacionRepository, almacen)
+
+    // Avisa a los paneles (análisis, familia, presupuestos) que un espacio cambió para que se recarguen.
+    val cambios: CambiosDatos = CambiosDatos()
 
     // Services: reglas de negocio que usan los ViewModels.
     val autenticacion: AutenticacionService = AutenticacionService(autenticacionRepository)

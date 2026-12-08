@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import mx.finanzasmart.app.autenticacion.entities.Espacio
 import mx.finanzasmart.app.compartido.ui.BarraAvance
 import mx.finanzasmart.app.compartido.ui.BotonPrincipal
+import mx.finanzasmart.app.compartido.ui.BotonSecundario
 import mx.finanzasmart.app.compartido.ui.CampoTexto
 import mx.finanzasmart.app.compartido.ui.ColorGasto
 import mx.finanzasmart.app.compartido.ui.ColorIngreso
@@ -58,15 +59,26 @@ import mx.finanzasmart.app.familia.entities.PanelFamilia
 import mx.finanzasmart.app.familia.viewmodels.FamiliaViewModel
 
 @Composable
-fun PantallaFamilia(vm: FamiliaViewModel, espacio: Espacio) {
+fun PantallaFamilia(vm: FamiliaViewModel, espacio: Espacio, alCambiarAFamilia: (() -> Unit)? = null) {
     val estado = vm.estado
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextoExito(vm.aviso)
         if (estado == null) {
             SinFamilia(vm)
         } else {
+            if (alCambiarAFamilia != null) AvisoEspacioPersonal(espacio.nombre, alCambiarAFamilia)
             ContenidoCarga(estado, vm::recargar) { datos -> ConFamilia(vm, datos, espacio.codigoFamilia) }
         }
+    }
+}
+
+/** Los movimientos se registran en el espacio activo; si es el personal, no aparecen en el resumen familiar. */
+@Composable
+private fun AvisoEspacioPersonal(familia: String, alCambiar: () -> Unit) {
+    Panel {
+        Text(stringResource(R.string.familia_aviso_personal_titulo), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.familia_aviso_personal, familia), style = MaterialTheme.typography.bodyMedium, color = ColorMuted)
+        BotonSecundario(stringResource(R.string.familia_cambiar_a, familia), alCambiar, Modifier.fillMaxWidth())
     }
 }
 

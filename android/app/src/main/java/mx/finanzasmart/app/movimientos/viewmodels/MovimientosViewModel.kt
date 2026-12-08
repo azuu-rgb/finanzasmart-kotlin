@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import mx.finanzasmart.app.compartido.red.mensajeUsuario
+import mx.finanzasmart.app.compartido.sesion.CambiosDatos
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
 import mx.finanzasmart.app.compartido.ui.hoy
@@ -28,6 +29,7 @@ data class FormularioMovimiento(
 class MovimientosViewModel(
     private val servicio: MovimientosService,
     private val espacioId: String,
+    private val cambios: CambiosDatos,
 ) : ViewModel() {
     var estado by mutableStateOf<EstadoCarga<ResumenMovimientos>>(EstadoCarga.Cargando)
         private set
@@ -99,6 +101,7 @@ class MovimientosViewModel(
                 servicio.registrar(espacioId, f.tipo, f.monto, f.categoria, f.cuenta, f.fecha, f.descripcion)
                 formulario = null
                 aviso = "Movimiento registrado."
+                cambios.notificar(espacioId, this@MovimientosViewModel)
                 recargar()
             } catch (e: Exception) {
                 error = e.mensajeUsuario()
@@ -113,6 +116,7 @@ class MovimientosViewModel(
             try {
                 servicio.eliminar(movimiento)
                 aviso = "Movimiento eliminado."
+                cambios.notificar(espacioId, this@MovimientosViewModel)
                 recargar()
             } catch (e: Exception) {
                 aviso = e.mensajeUsuario()

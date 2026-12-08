@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import mx.finanzasmart.app.compartido.red.mensajeUsuario
+import mx.finanzasmart.app.compartido.sesion.CambiosDatos
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
 import mx.finanzasmart.app.metas.entities.Meta
@@ -21,6 +22,7 @@ sealed interface DialogoMeta {
 class MetasViewModel(
     private val servicio: MetasService,
     private val espacioId: String,
+    private val cambios: CambiosDatos,
 ) : ViewModel() {
     var estado by mutableStateOf<EstadoCarga<List<Meta>>>(EstadoCarga.Cargando)
         private set
@@ -65,6 +67,7 @@ class MetasViewModel(
             try {
                 aviso = accion()
                 dialogo = null
+                cambios.notificar(espacioId, this@MetasViewModel)
                 recargar()
             } catch (e: Exception) {
                 error = e.mensajeUsuario()

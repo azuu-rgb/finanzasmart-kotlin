@@ -11,10 +11,15 @@ import mx.finanzasmart.app.analisis.entities.PanelAnalisis
 import mx.finanzasmart.app.analisis.entities.Recomendacion
 import mx.finanzasmart.app.analisis.services.AnalisisService
 import mx.finanzasmart.app.compartido.red.mensajeUsuario
+import mx.finanzasmart.app.compartido.sesion.CambiosDatos
 import mx.finanzasmart.app.compartido.ui.EstadoCarga
 import mx.finanzasmart.app.compartido.ui.cargar
 
-class AnalisisViewModel(private val servicio: AnalisisService, private val espacioId: String) : ViewModel() {
+class AnalisisViewModel(
+    private val servicio: AnalisisService,
+    private val espacioId: String,
+    private val cambios: CambiosDatos,
+) : ViewModel() {
     var estado by mutableStateOf<EstadoCarga<PanelAnalisis>>(EstadoCarga.Cargando)
         private set
     var tipo by mutableStateOf("GASTO")
@@ -25,6 +30,8 @@ class AnalisisViewModel(private val servicio: AnalisisService, private val espac
 
     init {
         recargar()
+        // Los movimientos se registran en otra pantalla: al cambiar, el reporte del mes se vuelve a consultar.
+        viewModelScope.launch { cambios.del(espacioId).collect { recargar() } }
     }
 
     fun recargar() {
