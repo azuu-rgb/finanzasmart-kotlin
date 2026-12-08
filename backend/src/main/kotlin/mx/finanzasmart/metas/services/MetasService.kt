@@ -20,6 +20,7 @@ import mx.finanzasmart.metas.entities.MetaDetalle
 import mx.finanzasmart.metas.entities.ReporteMeta
 import mx.finanzasmart.metas.entities.ResumenMeta
 import mx.finanzasmart.metas.repositories.MetasRepository
+import mx.finanzasmart.notificaciones.services.NotificacionesService
 
 private fun errorMeta() = ErrorNegocio(HttpStatusCode.NotFound, "META_NO_ENCONTRADA", "No encontramos la meta")
 private fun errorPermiso() = ErrorNegocio(HttpStatusCode.Forbidden, "SIN_PERMISO", "No tienes permiso para gestionar metas en este espacio")
@@ -33,6 +34,7 @@ class MetasService(
     private val bd: BaseDatos,
     private val repo: MetasRepository,
     private val espacios: EspaciosRepository,
+    private val notificaciones: NotificacionesService,
 ) {
     suspend fun listar(usuarioId: String, espacioId: String?): List<Meta> {
         validar { regla(Reglas.esUuid(espacioId), "espacioId debe ser un UUID") }
@@ -130,6 +132,12 @@ class MetasService(
                 if (actual.meta.estado == "CANCELADA" || actual.meta.estado == "LOGRADA") throw errorCerrada()
                 if (p.nombre != null && repo.nombreDuplicado(db, espacio.id, p.nombre, id)) throw errorDuplicada()
                 repo.actualizar(db, id, p.nombre, p.descripcion, p.montoObjetivo, p.fechaLimite, p.estado)
+                // Si se bajó el objetivo (o se reactivó) y lo aportado ya lo cubre, la meta queda lograda.
+                val meta = repo.obtener(db, id)?.meta ?: throw errorMeta()
+                if (meta.estado == "ACTIVA" && meta.aportado >= meta.montoObjetivo) {
+                    repo.marcarLograda(db, id)
+                    notificaciones.metaLograda(db, actual.espacioId, id, meta.nombre)
+                }
             }
             return repo.obtener(id)?.meta ?: throw errorMeta()
         } catch (e: Exception) {
@@ -164,6 +172,7 @@ class MetasService(
             val lograda = meta.aportado >= meta.montoObjetivo
             if (lograda && meta.estado != "LOGRADA") {
                 repo.marcarLograda(db, id)
+                notificaciones.metaLograda(db, guardada.espacioId, id, meta.nombre)
                 meta = repo.obtener(db, id)?.meta ?: throw errorMeta()
             }
             AporteRegistrado(aporte, meta, lograda)

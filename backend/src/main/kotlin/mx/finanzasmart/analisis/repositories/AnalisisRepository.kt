@@ -38,7 +38,9 @@ class AnalisisRepository(private val bd: BaseDatos) {
 
     suspend fun existeRecomendacionCategoria(espacioId: String, categoriaId: String): Boolean = bd.una(
         """SELECT 1 FROM recomendacion
-            WHERE espacio_id = $1 AND tipo = 'REDUCCION_GASTO' AND evidencia->>'categoriaId' = $2 LIMIT 1""",
+            WHERE espacio_id = $1 AND tipo = 'REDUCCION_GASTO' AND evidencia->>'categoriaId' = $2
+              AND generada_en >= now() - INTERVAL '30 days'
+            LIMIT 1""",
         espacioId, categoriaId,
     ) != null
 

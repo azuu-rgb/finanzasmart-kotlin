@@ -48,26 +48,39 @@ class NotificacionesRepository(private val bd: BaseDatos) {
         presupuestoId, nivel, porcentaje, gastado,
     )?.texto("id")
 
-    fun destinatarios(db: Db, espacioId: String): List<String> = db.consultar(
-        """SELECT e.usuario_id AS id
-             FROM espacio_financiero e
-             JOIN usuario u ON u.id = e.usuario_id AND u.eliminado_en IS NULL
-            WHERE e.id = $1 AND e.tipo = 'PERSONAL'
-           UNION
-           SELECT m.usuario_id AS id
-             FROM espacio_financiero e
-             JOIN miembro_familia m ON m.familia_id = e.familia_id AND m.estado = 'ACTIVO'
-             JOIN usuario u ON u.id = m.usuario_id AND u.eliminado_en IS NULL
-            WHERE e.id = $1 AND e.tipo = 'FAMILIAR'""",
-        espacioId,
-    ).map { it.texto("id") }
+    /**
+     * Personas del espacio que deben recibir el aviso: la dueña del espacio personal o los integrantes activos
+     * de la familia, sin quienes desactivaron ese tipo de aviso en [preferencia] (columna de preferencia_usuario).
+     */
+    fun destinatarios(db: Db, espacioId: String, preferencia: String): List<String> {
+        require(preferencia in PREFERENCIAS) { "Preferencia desconocida: $preferencia" }
+        return db.consultar(
+            """SELECT d.id
+                 FROM (SELECT e.usuario_id AS id
+                         FROM espacio_financiero e
+                        WHERE e.id = $1 AND e.tipo = 'PERSONAL'
+                       UNION
+                       SELECT m.usuario_id AS id
+                         FROM espacio_financiero e
+                         JOIN miembro_familia m ON m.familia_id = e.familia_id AND m.estado = 'ACTIVO'
+                        WHERE e.id = $1 AND e.tipo = 'FAMILIAR') d
+                 JOIN usuario u ON u.id = d.id AND u.eliminado_en IS NULL
+                 LEFT JOIN preferencia_usuario pu ON pu.usuario_id = d.id
+                WHERE COALESCE(pu.$preferencia, true)""",
+            espacioId,
+        ).map { it.texto("id") }
+    }
 
-    fun crearNotificacion(db: Db, usuarioId: String, titulo: String, mensaje: String, entidadTipo: String, entidadId: String) {
+    fun crearNotificacion(db: Db, usuarioId: String, tipo: String, titulo: String, mensaje: String, entidadTipo: String, entidadId: String) {
         db.ejecutar(
             """INSERT INTO notificacion (usuario_id, tipo, titulo, mensaje, entidad_tipo, entidad_id)
-               VALUES ($1, 'ALERTA_PRESUPUESTO', $2, $3, $4, $5)""",
-            usuarioId, titulo, mensaje, entidadTipo, entidadId,
+               VALUES ($1, $2, $3, $4, $5, $6)""",
+            usuarioId, tipo, titulo, mensaje, entidadTipo, entidadId,
         )
+    }
+
+    private companion object {
+        val PREFERENCIAS = setOf("notif_alerta_presupuesto", "notif_meta")
     }
 
     suspend fun listar(usuarioId: String): List<Notificacion> = bd.consultar(

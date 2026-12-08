@@ -98,9 +98,9 @@ class MovimientosViewModel(
         error = null
         viewModelScope.launch {
             try {
-                servicio.registrar(espacioId, f.tipo, f.monto, f.categoria, f.cuenta, f.fecha, f.descripcion)
+                val nuevo = servicio.registrar(espacioId, f.tipo, f.monto, f.categoria, f.cuenta, f.fecha, f.descripcion)
                 formulario = null
-                aviso = "Movimiento registrado."
+                aviso = (listOf("Movimiento registrado.") + nuevo.alertas.orEmpty()).joinToString(" ")
                 cambios.notificar(espacioId, this@MovimientosViewModel)
                 recargar()
             } catch (e: Exception) {

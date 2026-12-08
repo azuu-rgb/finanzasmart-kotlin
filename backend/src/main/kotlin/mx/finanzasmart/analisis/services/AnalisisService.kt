@@ -79,6 +79,7 @@ class AnalisisService(private val repo: AnalisisRepository, private val espacios
             val anterior = anteriores[categoriaId] ?: 0.0
             if (anterior <= 0 || actual <= anterior) continue
             val variacion = redondear((actual - anterior) / anterior * 100)
+            // Solo una recomendación por categoría cada 30 días (antes era una sola para siempre).
             if (variacion < 20 || repo.existeRecomendacionCategoria(espacio.id, categoriaId)) continue
             val categoria = nombre ?: "Sin categoría"
             val evidencia = buildJsonObject {

@@ -34,6 +34,8 @@ data class Movimiento(
     val version: Int,
     val creadoEn: String,
     val actualizadoEn: String,
+    /** Alertas de presupuesto que disparó el gasto (solo en la respuesta al registrarlo). */
+    val alertas: List<String>? = null,
 ) {
     val esIngreso get() = tipo == "INGRESO"
 }

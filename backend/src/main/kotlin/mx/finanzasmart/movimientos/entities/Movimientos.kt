@@ -25,6 +25,8 @@ data class Movimiento(
     val actualizadoEn: String,
     /** Solo al crear: saldo de la cuenta después del movimiento. */
     val saldoCuenta: Double? = null,
+    /** Solo al crear o editar: alertas de presupuesto que disparó el movimiento (para mostrarlas al momento). */
+    val alertas: List<String>? = null,
 )
 
 @Serializable
