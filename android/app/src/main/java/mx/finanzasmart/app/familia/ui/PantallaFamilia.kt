@@ -48,6 +48,10 @@ import mx.finanzasmart.app.autenticacion.entities.Espacio
 import mx.finanzasmart.app.compartido.ui.BarraAvance
 import mx.finanzasmart.app.compartido.ui.BotonPrincipal
 import mx.finanzasmart.app.compartido.ui.BotonSecundario
+import mx.finanzasmart.app.compartido.ui.ColorTinta
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import mx.finanzasmart.app.familia.entities.Familia
 import mx.finanzasmart.app.compartido.ui.CampoTexto
 import mx.finanzasmart.app.compartido.ui.ColorGasto
 import mx.finanzasmart.app.compartido.ui.ColorIngreso
@@ -67,7 +71,7 @@ fun PantallaFamilia(vm: FamiliaViewModel, espacio: Espacio, alCambiarAFamilia: (
             SinFamilia(vm)
         } else {
             if (alCambiarAFamilia != null) AvisoEspacioPersonal(espacio.nombre, alCambiarAFamilia)
-            ContenidoCarga(estado, vm::recargar) { datos -> ConFamilia(vm, datos, espacio.codigoFamilia) }
+            ContenidoCarga(estado, vm::recargar) { datos -> ConFamilia(vm, datos) }
         }
     }
 }
@@ -109,7 +113,7 @@ private fun SinFamilia(vm: FamiliaViewModel) {
 }
 
 @Composable
-private fun ConFamilia(vm: FamiliaViewModel, datos: PanelFamilia, codigo: String?) {
+private fun ConFamilia(vm: FamiliaViewModel, datos: PanelFamilia) {
     val (familia, resumen) = datos
     val moneda = resumen.monedaCodigo
 
@@ -117,16 +121,9 @@ private fun ConFamilia(vm: FamiliaViewModel, datos: PanelFamilia, codigo: String
         Text(familia.nombre.uppercase(), style = EstiloEtiqueta, color = ColorMenta)
         Text(stringResource(R.string.familia_saldo_de, resumen.mes), style = MaterialTheme.typography.bodySmall, color = ColorGrisClaro)
         Text(dinero(resumen.saldo, moneda), style = MaterialTheme.typography.headlineMedium, color = Color.White)
-        if (familia.soyAdmin && codigo != null) {
-            Text(
-                stringResource(R.string.familia_codigo_unirse, codigo),
-                color = ColorOroClaro,
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
     }
+
+    CodigoParaUnirse(vm, familia)
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Dato(stringResource(R.string.ingresos), dinero(resumen.ingresos, moneda), Modifier.weight(1f), color = ColorIngreso)
@@ -190,6 +187,51 @@ private fun ConFamilia(vm: FamiliaViewModel, datos: PanelFamilia, codigo: String
                     }
                 }
             }
+        }
+    }
+}
+
+/** Código para que otras personas se unan: quien administra lo ve, lo copia y puede generar uno nuevo. */
+@Composable
+private fun CodigoParaUnirse(vm: FamiliaViewModel, familia: Familia) {
+    val portapapeles = LocalClipboardManager.current
+    Panel {
+        Text(stringResource(R.string.familia_codigo_titulo), style = MaterialTheme.typography.titleMedium)
+        val codigo = familia.codigo
+        if (!familia.soyAdmin) {
+            val admins = familia.administradores.joinToString { "${it.nombres} ${it.apellidos}" }
+            Text(stringResource(R.string.familia_codigo_pidelo, admins), style = MaterialTheme.typography.bodyMedium, color = ColorMuted)
+            return@Panel
+        }
+        if (codigo != null) {
+            Text(
+                codigo.codigo,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = if (codigo.vigente) ColorTinta else ColorMuted,
+            )
+            Text(
+                if (codigo.vigente) {
+                    stringResource(R.string.familia_codigo_vigente, fechaCorta(codigo.expiraEn), codigo.usosRestantes)
+                } else {
+                    stringResource(R.string.familia_codigo_vencido)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (codigo.vigente) ColorMuted else ColorGasto,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (codigo != null && codigo.vigente) {
+                BotonSecundario(
+                    stringResource(R.string.familia_codigo_copiar),
+                    {
+                        portapapeles.setText(AnnotatedString(codigo.codigo))
+                        vm.aviso = "Código copiado."
+                    },
+                    Modifier.weight(1f),
+                )
+            }
+            BotonSecundario(stringResource(R.string.familia_codigo_nuevo), vm::regenerarCodigo, Modifier.weight(1f))
         }
     }
 }

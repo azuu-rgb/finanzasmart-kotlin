@@ -16,9 +16,15 @@ data class Familia(
     val miRol: String,
     val miembros: List<Miembro>,
     val invitacionesPendientes: List<InvitacionPendiente>,
+    /** Código para unirse; el API solo lo manda a quien administra la familia. */
+    val codigo: CodigoFamilia? = null,
 ) {
     val soyAdmin get() = miRol == "ADMIN"
+    val administradores get() = miembros.filter { it.rol == "ADMIN" }
 }
+
+@Serializable
+data class CodigoFamilia(val codigo: String, val expiraEn: String, val vigente: Boolean, val usosRestantes: Int)
 
 @Serializable
 data class PresupuestoFamiliar(

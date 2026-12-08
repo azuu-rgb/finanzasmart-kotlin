@@ -162,6 +162,12 @@
     <string name="familia_unirme_codigo">Join with a code</string>
     <string name="unirme">Join</string>
     <string name="familia_saldo_de">Balance for %1$s</string>
+    <string name="familia_codigo_titulo">Join code</string>
+    <string name="familia_codigo_pidelo">Ask the family admin for the code: %1$s.</string>
+    <string name="familia_codigo_vigente">Expires %1$s · %2$d uses left</string>
+    <string name="familia_codigo_vencido">This code expired or ran out of uses. Generate a new one to share it.</string>
+    <string name="familia_codigo_copiar">Copy code</string>
+    <string name="familia_codigo_nuevo">Generate new code</string>
     <string name="familia_codigo_unirse">Join code: %1$s</string>
     <string name="familia_presupuestos">Family budgets</string>
     <string name="familia_aviso_personal_titulo">You are in your personal space</string>

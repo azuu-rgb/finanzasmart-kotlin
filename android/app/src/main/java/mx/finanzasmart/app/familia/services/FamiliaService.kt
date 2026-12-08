@@ -38,6 +38,11 @@ class FamiliaService(private val repositorio: FamiliaRepository) {
         return if (i.correoEnviado) "Invitación enviada a ${i.correo}." else "Invitación creada, pero no se pudo enviar el correo."
     }
 
+    suspend fun regenerarCodigo(familiaId: String): String {
+        val c = repositorio.regenerarCodigo(familiaId)
+        return "Nuevo código: ${c.codigo}. El anterior ya no sirve."
+    }
+
     suspend fun cancelarInvitacion(familiaId: String, invitacionId: String): String {
         repositorio.cancelarInvitacion(familiaId, invitacionId)
         return "Invitación cancelada."

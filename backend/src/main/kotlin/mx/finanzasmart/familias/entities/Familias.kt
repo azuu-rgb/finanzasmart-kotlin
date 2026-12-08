@@ -31,6 +31,18 @@ data class Familia(
     val miembros: List<Miembro>,
     /** Solo para quien puede invitar (ADMIN). */
     val invitacionesPendientes: List<InvitacionPendiente>,
+    /** Código para unirse; solo para quien puede invitar (ADMIN). */
+    val codigo: CodigoFamilia? = null,
+)
+
+/** Código compartible para unirse a la familia (FAM-XXXX-XXXX), con su vigencia. */
+@Serializable
+data class CodigoFamilia(
+    val codigo: String,
+    val expiraEn: String,
+    /** false si ya venció o se agotaron sus usos: hay que generar uno nuevo. */
+    val vigente: Boolean,
+    val usosRestantes: Int,
 )
 
 @Serializable

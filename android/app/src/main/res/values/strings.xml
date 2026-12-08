@@ -164,6 +164,12 @@
     <string name="familia_unirme_codigo">Unirme con código</string>
     <string name="unirme">Unirme</string>
     <string name="familia_saldo_de">Saldo de %1$s</string>
+    <string name="familia_codigo_titulo">Código para unirse</string>
+    <string name="familia_codigo_pidelo">Pídele el código a quien administra la familia: %1$s.</string>
+    <string name="familia_codigo_vigente">Vence el %1$s · quedan %2$d usos</string>
+    <string name="familia_codigo_vencido">Este código ya venció o se agotó. Genera uno nuevo para compartirlo.</string>
+    <string name="familia_codigo_copiar">Copiar código</string>
+    <string name="familia_codigo_nuevo">Generar código nuevo</string>
     <string name="familia_codigo_unirse">Código para unirse: %1$s</string>
     <string name="familia_presupuestos">Presupuestos familiares</string>
     <string name="familia_aviso_personal_titulo">Estás en tu espacio personal</string>

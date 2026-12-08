@@ -25,6 +25,7 @@ import mx.finanzasmart.compartido.http.usuarioId
 import mx.finanzasmart.familias.entities.ConsultaInvitacion
 import mx.finanzasmart.familias.entities.CrearFamiliaPeticion
 import mx.finanzasmart.familias.entities.CrearInvitacionPeticion
+import mx.finanzasmart.familias.entities.CodigoFamilia
 import mx.finanzasmart.familias.entities.Familia
 import mx.finanzasmart.familias.entities.FamiliaCreada
 import mx.finanzasmart.familias.entities.InvitacionCreada
@@ -85,6 +86,19 @@ fun Route.familiasController(servicio: FamiliasService) {
             }
         }) {
             call.respond(servicio.resumen(call.usuarioId(), call.parametro("id")))
+        }
+
+        post("{id}/codigo", {
+            tags("Familia")
+            summary = "Generar un código nuevo para unirse a la familia"
+            description = "Solo ADMIN. El código anterior deja de servir; el nuevo vence en 7 días y admite 10 usos."
+            request { idEnRuta("Id de la familia") }
+            response {
+                code(HttpStatusCode.OK) { body<CodigoFamilia>() }
+                errores(NO_AUTENTICADO, SIN_PERMISO, NO_ENCONTRADO, CONFLICTO)
+            }
+        }) {
+            call.respond(servicio.regenerarCodigo(call.usuarioId(), call.parametro("id")))
         }
 
         post("{id}/invitaciones", {

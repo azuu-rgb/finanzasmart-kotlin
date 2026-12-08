@@ -13,6 +13,7 @@ import mx.finanzasmart.compartido.errores.validar
 import mx.finanzasmart.compartido.seguridad.Criptografia
 import mx.finanzasmart.compartido.validacion.Reglas
 import mx.finanzasmart.familias.entities.AccesoFamilia
+import mx.finanzasmart.familias.entities.CodigoFamilia
 import mx.finanzasmart.familias.entities.ConsultaInvitacion
 import mx.finanzasmart.familias.entities.CrearFamiliaPeticion
 import mx.finanzasmart.familias.entities.CrearInvitacionPeticion
@@ -81,7 +82,25 @@ class FamiliasService(
         if (!Reglas.esUuid(familiaId)) throw errorFamilia()
         val familia = repo.buscarFamilia(usuarioId, familiaId) ?: throw errorFamilia()
         val invitaciones = if (familia.puedeInvitar) repo.invitacionesPendientes(familiaId) else emptyList()
-        return Familia(familia.id, familia.nombre, familia.miRol, repo.miembros(familiaId), invitaciones)
+        val codigo = if (familia.puedeInvitar) repo.codigo(familiaId) else null
+        return Familia(familia.id, familia.nombre, familia.miRol, repo.miembros(familiaId), invitaciones, codigo)
+    }
+
+    /** Genera un código nuevo para unirse (el anterior deja de servir). Solo quien puede invitar. */
+    suspend fun regenerarCodigo(usuarioId: String, familiaId: String): CodigoFamilia {
+        if (!Reglas.esUuid(familiaId)) throw errorFamilia()
+        repeat(5) {
+            try {
+                return bd.tx(usuarioId) { db ->
+                    exigirPermiso(db, usuarioId, familiaId)
+                    repo.regenerarCodigo(db, familiaId, Criptografia.codigoFamilia(), Politicas.FAMILIA_CODIGO_DIAS)
+                }
+            } catch (e: Exception) {
+                // Choque improbable con el código de otra familia: se intenta con otro.
+                if (!e.esViolacion("23505")) throw e
+            }
+        }
+        throw ErrorNegocio(HttpStatusCode.Conflict, "CODIGO_NO_GENERADO", "No pudimos generar el código; intenta de nuevo")
     }
 
     suspend fun resumen(usuarioId: String, familiaId: String): ResumenFamiliar {
