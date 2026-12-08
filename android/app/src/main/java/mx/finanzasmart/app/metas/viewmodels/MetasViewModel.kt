@@ -35,6 +35,9 @@ class MetasViewModel(
         private set
     var aviso by mutableStateOf<String?>(null)
 
+    // Debe declararse antes de init: recargar() la usa al crear el ViewModel.
+    private val frescura = Frescura()
+
     init {
         recargar()
     }
@@ -43,8 +46,6 @@ class MetasViewModel(
         frescura.marcar()
         viewModelScope.launch { estado = cargar { servicio.listar(espacioId) } }
     }
-
-    private val frescura = Frescura()
 
     /** Al volver a la pantalla: recarga salvo que se acabe de cargar. */
     fun refrescar() {

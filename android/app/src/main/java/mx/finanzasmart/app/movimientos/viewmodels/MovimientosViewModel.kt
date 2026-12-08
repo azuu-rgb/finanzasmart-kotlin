@@ -48,6 +48,9 @@ class MovimientosViewModel(
     /** Alerta de presupuesto u otro aviso tras guardar. */
     var aviso by mutableStateOf<String?>(null)
 
+    // Debe declararse antes de init: recargar() la usa al crear el ViewModel.
+    private val frescura = Frescura()
+
     init {
         recargar()
     }
@@ -59,8 +62,6 @@ class MovimientosViewModel(
             estado = cargar { servicio.resumen(espacioId, filtro) }
         }
     }
-
-    private val frescura = Frescura()
 
     /** Al volver a la pantalla: recarga salvo que se acabe de cargar. */
     fun refrescar() {

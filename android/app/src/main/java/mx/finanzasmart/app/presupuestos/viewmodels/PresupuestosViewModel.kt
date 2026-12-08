@@ -35,6 +35,9 @@ class PresupuestosViewModel(
     var error by mutableStateOf<String?>(null)
         private set
 
+    // Debe declararse antes de init: recargar() la usa al crear el ViewModel.
+    private val frescura = Frescura()
+
     init {
         recargar()
         // Un gasto nuevo cambia lo consumido de cada presupuesto.
@@ -45,8 +48,6 @@ class PresupuestosViewModel(
         frescura.marcar()
         viewModelScope.launch { estado = cargar { servicio.delPeriodo(espacioId, periodo) } }
     }
-
-    private val frescura = Frescura()
 
     /** Al volver a la pantalla: recarga salvo que se acabe de cargar. */
     fun refrescar() {
