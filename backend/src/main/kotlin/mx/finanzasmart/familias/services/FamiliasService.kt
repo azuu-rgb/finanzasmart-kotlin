@@ -23,6 +23,7 @@ import mx.finanzasmart.familias.entities.InvitacionCreada
 import mx.finanzasmart.familias.entities.ResumenFamiliar
 import mx.finanzasmart.familias.entities.UnionFamilia
 import mx.finanzasmart.familias.repositories.FamiliasRepository
+import mx.finanzasmart.tiemporeal.services.TiempoRealService
 import org.slf4j.LoggerFactory
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -43,6 +44,7 @@ class FamiliasService(
     private val autenticacion: AutenticacionRepository,
     private val correo: Correo,
     private val urlBase: String,
+    private val tiempoReal: TiempoRealService,
 ) {
     private val log = LoggerFactory.getLogger(FamiliasService::class.java)
 
@@ -74,6 +76,7 @@ class FamiliasService(
             }
             repo.unirMiembro(db, familia.id, usuarioId, "EDITOR")
             repo.incrementarUsosCodigo(db, familia.id)
+            avisarFamilia(db, familia.id, usuarioId)
             UnionFamilia(familia.id, familia.nombre, "EDITOR")
         }
     }
@@ -194,11 +197,17 @@ class FamiliasService(
                 else -> {
                     repo.unirMiembro(db, i.familiaId, usuarioId, i.rol)
                     repo.actualizarEstado(db, i.id, "ACEPTADA")
+                    avisarFamilia(db, i.familiaId, usuarioId)
                     UnionFamilia(i.familiaId, i.familia, i.rol)
                 }
             }
         }
         return union ?: throw error!!
+    }
+
+    /** Un integrante nuevo cambia la lista de la familia: avisa a quienes la tienen abierta. */
+    private fun avisarFamilia(db: Db, familiaId: String, usuarioId: String) {
+        repo.espacioFamiliar(db, familiaId)?.let { tiempoReal.publicar(db, it, TiempoRealService.FAMILIA, usuarioId) }
     }
 
     private fun errorExpirada() = ErrorNegocio(HttpStatusCode.Gone, "INVITACION_EXPIRADA", "La invitación expiró")

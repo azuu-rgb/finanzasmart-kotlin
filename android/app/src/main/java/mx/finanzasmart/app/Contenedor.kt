@@ -10,6 +10,7 @@ import mx.finanzasmart.app.compartido.cache.BaseDatosLocal
 import mx.finanzasmart.app.compartido.cache.CacheOffline
 import mx.finanzasmart.app.compartido.red.crearClienteApi
 import mx.finanzasmart.app.compartido.sesion.AlmacenSesion
+import mx.finanzasmart.app.compartido.red.CanalTiempoReal
 import mx.finanzasmart.app.compartido.sesion.CambiosDatos
 import mx.finanzasmart.app.compartido.sesion.GestorSesion
 import mx.finanzasmart.app.consejos.repositories.ConsejosRepository
@@ -54,6 +55,9 @@ class Contenedor(context: Context) {
 
     // Avisa a los paneles (análisis, familia, presupuestos) que un espacio cambió para que se recarguen.
     val cambios: CambiosDatos = CambiosDatos()
+
+    // Avisos del servidor al instante cuando otro integrante cambia datos de un espacio.
+    val tiempoReal: CanalTiempoReal = CanalTiempoReal(api, BuildConfig.API_URL, cambios)
 
     // Services: reglas de negocio que usan los ViewModels.
     val autenticacion: AutenticacionService = AutenticacionService(autenticacionRepository)
