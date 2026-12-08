@@ -2,7 +2,9 @@ package mx.finanzasmart.familias.repositories
 
 import mx.finanzasmart.compartido.basedatos.BaseDatos
 import mx.finanzasmart.compartido.basedatos.Db
+import mx.finanzasmart.compartido.basedatos.Fila
 import mx.finanzasmart.familias.entities.AccesoFamilia
+import mx.finanzasmart.familias.entities.CodigoFamilia
 import mx.finanzasmart.familias.entities.Invitacion
 import mx.finanzasmart.familias.entities.InvitacionPendiente
 import mx.finanzasmart.familias.entities.Miembro
@@ -31,6 +33,30 @@ class FamiliasRepository(private val bd: BaseDatos) {
     )?.let { AccesoFamilia(it.texto("id"), it.texto("nombre"), it.texto("mi_rol"), it.booleano("puede_invitar")) }
 
     suspend fun buscarFamilia(usuarioId: String, familiaId: String) = bd.conexion { buscarFamilia(it, usuarioId, familiaId) }
+
+    private val consultaCodigo = """SELECT codigo_union,
+                  to_char(codigo_union_expira_en AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS expira_en,
+                  (codigo_union_expira_en > now() AND codigo_union_usos < codigo_union_max_usos) AS vigente,
+                  GREATEST(codigo_union_max_usos - codigo_union_usos, 0)::int AS usos_restantes
+             FROM familia"""
+
+    private fun codigo(f: Fila): CodigoFamilia? = f.textoONulo("codigo_union")?.let {
+        CodigoFamilia(it, f.textoONulo("expira_en") ?: "", f.booleano("vigente"), f.entero("usos_restantes"))
+    }
+
+    suspend fun codigo(familiaId: String): CodigoFamilia? =
+        bd.una("$consultaCodigo WHERE id = $1", familiaId)?.let(::codigo)
+
+    /** Reemplaza el código de la familia por uno nuevo, vigente [dias] días y con sus usos en cero. */
+    fun regenerarCodigo(db: Db, familiaId: String, codigo: String, dias: Int): CodigoFamilia = db.una(
+        """UPDATE familia
+              SET codigo_union = $2, codigo_union_expira_en = now() + make_interval(days => $3), codigo_union_usos = 0
+            WHERE id = $1
+        RETURNING codigo_union,
+                  to_char(codigo_union_expira_en AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS expira_en,
+                  true AS vigente, codigo_union_max_usos::int AS usos_restantes""",
+        familiaId, codigo, dias,
+    )!!.let { codigo(it)!! }
 
     suspend fun miembros(familiaId: String): List<Miembro> = bd.consultar(
         """SELECT u.id AS usuario_id, p.nombres, p.apellidos, m.rol_codigo,

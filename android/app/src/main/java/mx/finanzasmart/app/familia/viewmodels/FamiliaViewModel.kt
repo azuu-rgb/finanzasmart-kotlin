@@ -62,6 +62,10 @@ class FamiliaViewModel(
         servicio.invitar(familiaId!!, correo, rol).also { recargar() }
     }
 
+    fun regenerarCodigo(): Unit = ejecutar {
+        servicio.regenerarCodigo(familiaId!!).also { recargar() }
+    }
+
     fun cancelar(invitacionId: String): Unit = ejecutar {
         servicio.cancelarInvitacion(familiaId!!, invitacionId).also { recargar() }
     }

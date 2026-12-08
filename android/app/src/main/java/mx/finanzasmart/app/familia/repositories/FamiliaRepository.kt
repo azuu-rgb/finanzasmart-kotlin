@@ -8,6 +8,7 @@ import mx.finanzasmart.app.compartido.cache.CacheOffline
 import mx.finanzasmart.app.compartido.cache.obtener
 import mx.finanzasmart.app.compartido.red.exigirExito
 import mx.finanzasmart.app.compartido.red.leer
+import mx.finanzasmart.app.familia.entities.CodigoFamilia
 import mx.finanzasmart.app.familia.entities.ConsultaInvitacion
 import mx.finanzasmart.app.familia.entities.CrearFamiliaPeticion
 import mx.finanzasmart.app.familia.entities.CrearInvitacionPeticion
@@ -27,6 +28,8 @@ class FamiliaRepository(private val api: HttpClient, private val cache: CacheOff
 
     suspend fun resumen(id: String): ResumenFamiliar =
         cache.obtener("familia-resumen:$id") { api.get("familias/$id/resumen").leer() }
+
+    suspend fun regenerarCodigo(id: String): CodigoFamilia = api.post("familias/$id/codigo").leer()
 
     suspend fun invitar(id: String, correo: String, rol: String): InvitacionCreada =
         api.post("familias/$id/invitaciones") { setBody(CrearInvitacionPeticion(correo, rol)) }.leer()
