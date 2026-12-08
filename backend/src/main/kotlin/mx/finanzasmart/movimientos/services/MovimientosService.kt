@@ -57,8 +57,8 @@ class MovimientosService(
                     db, espacio.id, p.tipo, p.monto, espacio.monedaCodigo, fecha, p.descripcion, p.notas, p.categoriaId, p.cuentaId, usuarioId,
                 )
                 val movimiento = repo.obtener(db, id) ?: throw errorMovimiento()
-                if (p.tipo == "GASTO") notificaciones.evaluarPresupuestos(db, espacio.id, listOf(fecha))
-                movimiento.copy(saldoCuenta = repo.saldoCuenta(db, p.cuentaId))
+                val alertas = if (p.tipo == "GASTO") notificaciones.evaluarPresupuestos(db, espacio.id, listOf(fecha)) else emptyList()
+                movimiento.copy(saldoCuenta = repo.saldoCuenta(db, p.cuentaId), alertas = alertas.ifEmpty { null })
             }
         } catch (e: Exception) {
             if (e.esViolacion("23503", "fk_mov_categoria_espacio", "fk_mov_categoria_tipo")) throw errorCategoria()
@@ -126,10 +126,12 @@ class MovimientosService(
             if (!ok) throw errorConflicto()
             val nuevo = repo.obtener(db, id) ?: throw errorMovimiento()
             // Cambiar monto, categoría o fecha de un gasto mueve el consumo de los presupuestos (incluso del mes anterior).
-            if (actual.tipo == "GASTO") {
+            val alertas = if (actual.tipo == "GASTO") {
                 notificaciones.evaluarPresupuestos(db, actual.espacioId, listOf(anterior.fechaOperacion, nuevo.fechaOperacion))
+            } else {
+                emptyList()
             }
-            nuevo
+            nuevo.copy(alertas = alertas.ifEmpty { null })
         }
     }
 

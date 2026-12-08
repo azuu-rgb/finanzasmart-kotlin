@@ -128,7 +128,7 @@ fun Application.modulo(configuracion: Configuracion, bd: BaseDatos) {
     val notificaciones = NotificacionesService(NotificacionesRepository(bd))
     val movimientos = MovimientosService(bd, MovimientosRepository(bd), espaciosRepo, notificaciones)
     val presupuestos = PresupuestosService(bd, PresupuestosRepository(bd), espaciosRepo, notificaciones)
-    val metas = MetasService(bd, MetasRepository(bd), espaciosRepo)
+    val metas = MetasService(bd, MetasRepository(bd), espaciosRepo, notificaciones)
     val familias = FamiliasService(bd, FamiliasRepository(bd), autenticacionRepo, correo, configuracion.webBaseUrl)
     val reportes = ReportesService(ReportesRepository(bd), espacios)
     val analisis = AnalisisService(AnalisisRepository(bd), espacios)
