@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import mx.finanzasmart.app.compartido.idioma.SelectorIdioma
 import mx.finanzasmart.app.compartido.ui.Avatar
 import mx.finanzasmart.app.compartido.ui.BotonPrincipal
 import mx.finanzasmart.app.compartido.ui.BotonSecundario
@@ -71,6 +72,11 @@ fun PantallaPerfil(vm: PerfilViewModel) {
                 CampoTexto(actual, { actual = it }, stringResource(R.string.contrasena_actual), contrasena = true)
                 CampoTexto(nueva, { nueva = it }, stringResource(R.string.contrasena_nueva), contrasena = true)
                 BotonPrincipal(stringResource(R.string.cambiar_contrasena), vm.enviando, { vm.cambiarContrasena(actual, nueva); actual = ""; nueva = "" })
+            }
+
+            Panel {
+                Text(stringResource(R.string.idioma), style = MaterialTheme.typography.titleMedium)
+                SelectorIdioma()
             }
 
             BotonSecundario(stringResource(R.string.cerrar_sesion), vm::cerrarSesion, Modifier.fillMaxWidth().padding(top = 8.dp), peligro = true)

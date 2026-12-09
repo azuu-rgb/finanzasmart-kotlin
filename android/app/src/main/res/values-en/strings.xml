@@ -195,4 +195,5 @@
     <string name="contrasena_actual">Current password</string>
     <string name="contrasena_nueva">New password</string>
     <string name="cerrar_sesion">Sign out</string>
+    <string name="idioma">Language</string>
 </resources>

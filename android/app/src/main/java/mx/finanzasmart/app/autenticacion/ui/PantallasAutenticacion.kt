@@ -44,6 +44,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import mx.finanzasmart.app.autenticacion.viewmodels.AutenticacionViewModel
 import mx.finanzasmart.app.autenticacion.entities.Plan
+import mx.finanzasmart.app.compartido.idioma.SelectorIdioma
 import mx.finanzasmart.app.compartido.ui.BotonPrincipal
 import mx.finanzasmart.app.compartido.ui.CampoTexto
 import mx.finanzasmart.app.compartido.ui.TextoError
@@ -106,6 +107,7 @@ fun PantallaLogin(vm: AutenticacionViewModel, alIrARegistro: () -> Unit, alIrAVe
                 vm.verificarOtroCorreo(correo); vm.limpiarMensajes(); alIrAVerificar()
             }
         }
+        SelectorIdioma(Modifier.align(Alignment.CenterHorizontally))
     }
 }
 
