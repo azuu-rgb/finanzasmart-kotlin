@@ -351,14 +351,14 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
 .metodo h3{font-size:26px;font-weight:800;margin-top:16px}.metodo p{font-size:19px;color:var(--muted);margin-top:8px;line-height:1.4}
 .prs{display:flex;flex-direction:column;padding:28px 32px}
 .prs h3{font-size:26px;font-weight:800;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
-.lista-pr{flex:1;display:grid;grid-template-rows:repeat(13,1fr);margin-top:12px}
-.pr{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--linea-suave);font-size:18px;
+.lista-pr{flex:1;display:grid;grid-template-rows:repeat(23,1fr);margin-top:12px}
+.pr{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--linea-suave);font-size:15px;
   opacity:0;transform:translateX(24px);transition:all .5s var(--ease)}
-.slide.activa .pr{opacity:1;transform:none;transition-delay:calc(var(--i)*60ms + 700ms)}
+.slide.activa .pr{opacity:1;transform:none;transition-delay:calc(var(--i)*35ms + 700ms)}
 .pr:last-child{border:none}
-.pr .n{font-weight:800;color:var(--muted);width:44px;font-variant-numeric:tabular-nums}
+.pr .n{font-weight:800;color:var(--muted);width:38px;font-variant-numeric:tabular-nums}
 .pr .t{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pr .a{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--tinta);flex:none}
+.pr .a{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--tinta);flex:none}
 .pr .ok{color:var(--ingreso);font-weight:800}
 
 /* ================= 9. Demo ================= */
@@ -596,7 +596,7 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
           <div class="tags"><i>Material 3</i><i>ES / EN</i></div></div>
         <div class="nodo vidrio principal r zoom" style="--i:3;left:640px;top:230px;width:420px;height:220px">
           <small>API REST · Render</small><b>Ktor 3 + Docker</b><span>JWT con rotación · Argon2id</span>
-          <div class="tags"><i>Swagger / OpenAPI</i><i>45 endpoints</i></div></div>
+          <div class="tags"><i>Swagger / OpenAPI</i><i>47 endpoints</i></div></div>
         <div class="nodo vidrio r der" style="--i:4;left:1300px;top:10px;width:380px;height:130px"><small>Base de datos</small><b>PostgreSQL · Neon</b><span>Usuarios, movimientos, metas…</span></div>
         <div class="nodo vidrio r der" style="--i:5;left:1300px;top:190px;width:380px;height:130px"><small>3rd party · IA</small><b>Google Gemini</b><span>Consejos de ahorro personalizados</span></div>
         <div class="nodo vidrio r der" style="--i:6;left:1300px;top:370px;width:380px;height:130px"><small>3rd party · correo</small><b>Brevo</b><span>Códigos de verificación e invitaciones</span></div>
@@ -640,7 +640,7 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
           <span class="chip neutro" style="align-self:flex-start">Al cerrar sesión se borra</span></div></div>
       <div class="tarjeta extra r" style="--i:5"><div class="palomita"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
         <div class="icono"><svg class="trazo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
-        <h3>CI/CD + inglés</h3><p>GitHub Actions en cada PR; la app habla dos idiomas.</p>
+        <h3>CI/CD + inglés</h3><p>GitHub Actions en cada PR; español e inglés con un botón.</p>
         <div class="muestra"><div class="mini-et"><span>GitHub Actions</span><span>main</span></div>
           <div class="job"><span>Tests app</span><div class="barra"><i style="--p:100%;--i:0;background:var(--ingreso)"></i></div><em style="--i:0">✓</em></div>
           <div class="job"><span>Tests API</span><div class="barra"><i style="--p:100%;--i:1;background:var(--ingreso)"></i></div><em style="--i:1">✓</em></div>
@@ -658,7 +658,7 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
   </section>
 
   <!-- 7. CIFRAS -->
-  <section class="slide oscura" id="cifras" data-notas="<b>0:20 · Cifras.</b> 45 endpoints en Swagger, 12 pantallas, 25 pruebas automatizadas y 13 Pull Requests. El CI corre en cada cambio.">
+  <section class="slide oscura" id="cifras" data-notas="<b>0:20 · Cifras.</b> 47 endpoints en Swagger, 12 pantallas, 32 pruebas automatizadas y 23 Pull Requests. El CI corre en cada cambio.">
     <div class="mancha oro" style="top:auto;bottom:-300px;right:-200px"></div><div class="rejilla"></div>
     <div class="cabeza">
       <p class="etiqueta r" style="--i:0">En números</p>
@@ -667,24 +667,24 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
     <div class="cuerpo">
       <div class="tiles">
         <div class="tile vidrio r" style="--i:2"><svg class="trazo fondo-ic" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
-          <b class="brillo" data-contar="45">0</b>
-          <div class="desglose"><div><span>GET</span><div class="barra"><i style="--p:100%;--i:0"></i></div><em>21</em></div><div><span>POST</span><div class="barra"><i style="--p:81%;--i:1"></i></div><em>17</em></div><div><span>PATCH</span><div class="barra"><i style="--p:29%;--i:2"></i></div><em>6</em></div><div><span>DELETE</span><div class="barra"><i style="--p:5%;--i:3"></i></div><em>1</em></div></div>
+          <b class="brillo" data-contar="47">0</b>
+          <div class="desglose"><div><span>GET</span><div class="barra"><i style="--p:100%;--i:0"></i></div><em>22</em></div><div><span>POST</span><div class="barra"><i style="--p:82%;--i:1"></i></div><em>18</em></div><div><span>PATCH</span><div class="barra"><i style="--p:27%;--i:2"></i></div><em>6</em></div><div><span>DELETE</span><div class="barra"><i style="--p:5%;--i:3"></i></div><em>1</em></div></div>
           <div><h3>endpoints</h3><p>Documentados en Swagger con OpenAPI 3.</p></div></div>
         <div class="tile vidrio r" style="--i:3"><svg class="trazo fondo-ic" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
           <b class="brillo" data-contar="12">0</b>
           <div class="etiquetas"><i>Login</i><i>Registro</i><i>Verificar</i><i>Movimientos</i><i>Presupuestos</i><i>Metas</i><i>Familia</i><i>Invitación</i><i>Análisis</i><i>Notificaciones</i><i>Perfil</i></div>
           <div><h3>pantallas</h3><p>Jetpack Compose + Material 3.</p></div></div>
         <div class="tile vidrio r" style="--i:4"><svg class="trazo fondo-ic" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
-          <b class="brillo" data-contar="25">0</b>
-          <div class="desglose"><div><span>App</span><div class="barra"><i style="--p:79%;--i:0"></i></div><em>11</em></div><div><span>API</span><div class="barra"><i style="--p:100%;--i:1"></i></div><em>14</em></div></div>
+          <b class="brillo" data-contar="32">0</b>
+          <div class="desglose"><div><span>App</span><div class="barra"><i style="--p:100%;--i:0"></i></div><em>17</em></div><div><span>API</span><div class="barra"><i style="--p:88%;--i:1"></i></div><em>15</em></div></div>
           <div><h3>pruebas</h3><p>Validación, caché Room, bitácora, reglas y consejos.</p></div></div>
         <div class="tile vidrio r" style="--i:5"><svg class="trazo fondo-ic" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="12" r="3"/><path d="M6 9v6M9 6h2a7 7 0 0 1 7 6"/></svg>
-          <b class="brillo" data-contar="13">0</b>
-          <div class="desglose personas"><div><span class="a a-az">AR</span><div class="barra"><i style="--p:100%;--i:0;background:var(--menta)"></i></div><em>7</em></div><div><span class="a a-mi">MA</span><div class="barra"><i style="--p:86%;--i:1"></i></div><em>6</em></div></div>
+          <b class="brillo" data-contar="23">0</b>
+          <div class="desglose personas"><div><span class="a a-az">AR</span><div class="barra"><i style="--p:100%;--i:0;background:var(--menta)"></i></div><em>14</em></div><div><span class="a a-mi">MA</span><div class="barra"><i style="--p:64%;--i:1"></i></div><em>9</em></div></div>
           <div><h3>Pull Requests</h3><p>Ramas feature/* y fix/*, sin pushes directos.</p></div></div>
       </div>
       <div class="ci vidrio r" style="--i:6">
-        <div class="tit">GitHub Actions · rama main <small>Merge #13 · 63c918d</small></div>
+        <div class="tit">GitHub Actions · rama main <small>Merge #23 · e1feeeb</small></div>
         <div class="jobs">
           <div class="jobg"><div class="fila">Android · Pruebas y APK <span>3m 11s</span></div><div class="barra"><i style="--p:100%;--i:0;background:linear-gradient(90deg,var(--ingreso),#3FA873)"></i></div><div class="estado" style="--i:0">✓ Correcto · APK como artefacto</div></div>
           <div class="jobg"><div class="fila">Backend · Pruebas y JAR <span>2m 44s</span></div><div class="barra"><i style="--p:100%;--i:1;background:linear-gradient(90deg,var(--ingreso),#3FA873)"></i></div><div class="estado" style="--i:1">✓ Correcto · imagen Docker</div></div>
@@ -717,7 +717,7 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
       </div>
       <div class="tarjeta prs r der" style="--i:3">
         <p class="etiqueta">GitHub · azuu-rgb/finanzasmart-kotlin</p>
-        <h3>Pull Requests <span class="chip ok">13 integrados</span></h3>
+        <h3>Pull Requests <span class="chip ok">23 integrados</span></h3>
         <div class="lista-pr">
           <div class="pr" style="--i:0"><span class="n">#1</span><span class="a a-az">AR</span><span class="t">API en Kotlin con Ktor, PostgreSQL y Swagger</span><span class="ok">✓</span></div>
           <div class="pr" style="--i:1"><span class="n">#2</span><span class="a a-az">AR</span><span class="t">App Android en Kotlin y Jetpack Compose</span><span class="ok">✓</span></div>
@@ -732,6 +732,16 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
           <div class="pr" style="--i:10"><span class="n">#11</span><span class="a a-mi">MA</span><span class="t">Textos en strings.xml y traducción al inglés</span><span class="ok">✓</span></div>
           <div class="pr" style="--i:11"><span class="n">#12</span><span class="a a-mi">MA</span><span class="t">Documentación del uso de IA y README</span><span class="ok">✓</span></div>
           <div class="pr" style="--i:12"><span class="n">#13</span><span class="a a-mi">MA</span><span class="t">Corrige el job de despliegue del CI</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:13"><span class="n">#14</span><span class="a a-mi">MA</span><span class="t">Presentación de la exposición en HTML</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:14"><span class="n">#15</span><span class="a a-mi">MA</span><span class="t">URL del API en Render</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:15"><span class="n">#16</span><span class="a a-az">AR</span><span class="t">Recarga análisis y familia al registrar movimientos</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:16"><span class="n">#17</span><span class="a a-az">AR</span><span class="t">Recalcula alertas al editar o eliminar gastos</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:17"><span class="n">#18</span><span class="a a-az">AR</span><span class="t">Corrige datos derivados en metas y alertas</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:18"><span class="n">#19</span><span class="a a-az">AR</span><span class="t">Código para unirse a la familia</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:19"><span class="n">#20</span><span class="a a-az">AR</span><span class="t">Actualiza Familia y paneles cada 20 s</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:20"><span class="n">#21</span><span class="a a-mi">MA</span><span class="t">Selector de idioma dentro de la app</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:21"><span class="n">#22</span><span class="a a-az">AR</span><span class="t">Evita el cierre al abrir las pestañas</span><span class="ok">✓</span></div>
+          <div class="pr" style="--i:22"><span class="n">#23</span><span class="a a-az">AR</span><span class="t">Actualizaciones al instante (WebSocket)</span><span class="ok">✓</span></div>
         </div>
       </div>
     </div>
@@ -755,7 +765,7 @@ svg.trazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stro
         <div class="parada vidrio r der" style="--i:5"><b>4</b>Meta de ahorro y aportes<small>METAS</small></div>
         <div class="parada vidrio r der" style="--i:6"><b>5</b>Invitar y cambiar al espacio familiar<small>FAMILIA</small></div>
         <div class="parada vidrio r der" style="--i:7"><b>6</b>Gráficas, proyección y consejos<small>GEMINI</small></div>
-        <div class="parada vidrio r der" style="--i:8"><b>7</b>Modo avión y cambio a inglés<small>ROOM · I18N</small></div>
+        <div class="parada vidrio r der" style="--i:8"><b>7</b>Modo avión y botón Español / English<small>ROOM · I18N</small></div>
         <div class="parada vidrio r der" style="--i:9"><b>8</b>Swagger: GET /api/actividad<small>RABBITMQ · MONGO</small></div>
       </div>
     </div>
