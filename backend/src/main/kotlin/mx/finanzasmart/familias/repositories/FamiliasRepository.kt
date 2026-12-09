@@ -154,6 +154,9 @@ class FamiliasRepository(private val bd: BaseDatos) {
         db.ejecutar("UPDATE familia SET codigo_union_usos = codigo_union_usos + 1 WHERE id = $1", familiaId)
     }
 
+    fun espacioFamiliar(db: Db, familiaId: String): String? =
+        db.una("SELECT id FROM espacio_financiero WHERE familia_id = $1 AND tipo = 'FAMILIAR'", familiaId)?.texto("id")
+
     suspend fun espacioFamiliar(familiaId: String): Pair<String, String>? =
         bd.una("SELECT id, moneda_codigo FROM espacio_financiero WHERE familia_id = $1 AND tipo = 'FAMILIAR'", familiaId)
             ?.let { it.texto("id") to it.texto("moneda_codigo") }

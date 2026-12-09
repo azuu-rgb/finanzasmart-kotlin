@@ -29,6 +29,9 @@ class AnalisisViewModel(
     var csv by mutableStateOf<ArchivoCsv?>(null)
     var aviso by mutableStateOf<String?>(null)
 
+    // Debe declararse antes de init: recargar() la usa al crear el ViewModel.
+    private val frescura = Frescura()
+
     init {
         recargar()
         // Los movimientos se registran en otra pantalla: al cambiar, el reporte del mes se vuelve a consultar.
@@ -42,8 +45,6 @@ class AnalisisViewModel(
             estado = cargar { servicio.panelDelMes(espacioId, tipo) }
         }
     }
-
-    private val frescura = Frescura()
 
     /** Al volver a la pantalla: recarga salvo que se acabe de cargar. */
     fun refrescar() {

@@ -21,6 +21,7 @@ import mx.finanzasmart.metas.entities.ReporteMeta
 import mx.finanzasmart.metas.entities.ResumenMeta
 import mx.finanzasmart.metas.repositories.MetasRepository
 import mx.finanzasmart.notificaciones.services.NotificacionesService
+import mx.finanzasmart.tiemporeal.services.TiempoRealService
 
 private fun errorMeta() = ErrorNegocio(HttpStatusCode.NotFound, "META_NO_ENCONTRADA", "No encontramos la meta")
 private fun errorPermiso() = ErrorNegocio(HttpStatusCode.Forbidden, "SIN_PERMISO", "No tienes permiso para gestionar metas en este espacio")
@@ -35,6 +36,7 @@ class MetasService(
     private val repo: MetasRepository,
     private val espacios: EspaciosRepository,
     private val notificaciones: NotificacionesService,
+    private val tiempoReal: TiempoRealService,
 ) {
     suspend fun listar(usuarioId: String, espacioId: String?): List<Meta> {
         validar { regla(Reglas.esUuid(espacioId), "espacioId debe ser un UUID") }
@@ -102,6 +104,7 @@ class MetasService(
                 val espacio = espacios.acceso(db, usuarioId, p.espacioId) ?: throw errorEspacio()
                 if (!espacio.puede(Permisos.META_GESTIONAR)) throw errorPermiso()
                 if (repo.nombreDuplicado(db, espacio.id, p.nombre)) throw errorDuplicada()
+                tiempoReal.publicar(db, espacio.id, TiempoRealService.METAS, usuarioId)
                 repo.crear(db, espacio.id, p.nombre, p.descripcion, p.montoObjetivo, espacio.monedaCodigo, p.fechaLimite, usuarioId)
             }
             return repo.obtener(id)?.meta ?: throw errorMeta()
@@ -132,6 +135,7 @@ class MetasService(
                 if (actual.meta.estado == "CANCELADA" || actual.meta.estado == "LOGRADA") throw errorCerrada()
                 if (p.nombre != null && repo.nombreDuplicado(db, espacio.id, p.nombre, id)) throw errorDuplicada()
                 repo.actualizar(db, id, p.nombre, p.descripcion, p.montoObjetivo, p.fechaLimite, p.estado)
+                tiempoReal.publicar(db, actual.espacioId, TiempoRealService.METAS, usuarioId)
                 // Si se bajó el objetivo (o se reactivó) y lo aportado ya lo cubre, la meta queda lograda.
                 val meta = repo.obtener(db, id)?.meta ?: throw errorMeta()
                 if (meta.estado == "ACTIVA" && meta.aportado >= meta.montoObjetivo) {
@@ -175,6 +179,7 @@ class MetasService(
                 notificaciones.metaLograda(db, guardada.espacioId, id, meta.nombre)
                 meta = repo.obtener(db, id)?.meta ?: throw errorMeta()
             }
+            tiempoReal.publicar(db, guardada.espacioId, TiempoRealService.METAS, usuarioId)
             AporteRegistrado(aporte, meta, lograda)
         }
     }

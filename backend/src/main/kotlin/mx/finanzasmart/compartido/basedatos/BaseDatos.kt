@@ -36,6 +36,17 @@ class Fila(private val valores: Map<String, Any?>) {
 
 /** Acceso a SQL sobre una conexión (dentro o fuera de transacción). Los parámetros se escriben como $1, $2... */
 class Db(val conexion: Connection) {
+    private val alConfirmar = mutableListOf<() -> Unit>()
+
+    /** Registra [accion] para después del COMMIT (avisos en tiempo real); fuera de transacción corre al instante. */
+    fun despuesDeConfirmar(accion: () -> Unit) {
+        if (conexion.autoCommit) accion() else alConfirmar += accion
+    }
+
+    internal fun confirmado() {
+        alConfirmar.forEach { runCatching(it) }
+        alConfirmar.clear()
+    }
     fun consultar(sql: String, vararg parametros: Any?): List<Fila> = preparar(sql, parametros).use { ps ->
         ps.executeQuery().use { leer(it) }
     }
@@ -129,6 +140,7 @@ class BaseDatos(databaseUrl: String) : AutoCloseable {
                 if (usuarioId != null) db.consultar("SELECT set_config('app.usuario_id', $1, true)", usuarioId)
                 val r = bloque(db)
                 c.commit()
+                db.confirmado()
                 r
             } catch (e: Throwable) {
                 runCatching { c.rollback() }
